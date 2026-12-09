@@ -1,18 +1,21 @@
-# LP2627_E4_C3
+# LP2627_E8_C3
 
-Cliente JavaFX que consome a API REST desenvolvida pela equipa
-para Laboratório de Programação.
+Cliente JavaFX desenvolvido pela equipa 8 para a Componente 3 de Laboratório de Programação. A aplicação utiliza a API REST desenvolvida pela equipa na Componente 2.
 
-## Equipa Nº8
+## Equipa n.º 8
 
--Arthur Carvalho (53987)
--Afonso Pinto (54290)
--Diana Santos (53267)
--Tomás Santos (54379)
--João Lima (53779)
+| Nome | N.º de estudante |
+| --- | --- |
+| Arthur Carvalho | 53987 |
+| Afonso Pinto | 54290 |
+| Diana Santos | 53267 |
+| Tomás Santos | 54379 |
+| João Lima | 53779 |
 
-## Abrir no Eclipse
-File → Import → Maven → Existing Maven Projects.
-Selecionar a pasta que contém o pom.xml.
+## Abrir o projeto no Eclipse
 
-//teste 1 commit
+Depois de clonar o repositório:
+
+1. No Eclipse, selecionar **File → Import… → Maven → Existing Maven Projects**.
+2. Em **Root Directory**, escolher a pasta do repositório que contém o ficheiro `pom.xml`.
+3. Confirmar que o projeto aparece selecionado e clicar em **Finish**.
