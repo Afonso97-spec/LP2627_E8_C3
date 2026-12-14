@@ -4,6 +4,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import javafx.fxml.FXML;
@@ -16,6 +17,9 @@ import pt.lp.equipa8.cliente.dto.RegistoDTO;
 import pt.lp.equipa8.cliente.model.Estado;
 import pt.lp.equipa8.cliente.service.RegistoService;
 
+/**
+ * Controla o formulário de criação e edição dos registos.
+ */
 public class FormularioRegistoController {
 
     @FXML
@@ -75,6 +79,7 @@ public class FormularioRegistoController {
     private record Listas(
 
             List<OpcaoRegisto> categorias,
+
             List<OpcaoRegisto> marcas
 
     ) {}
@@ -87,7 +92,6 @@ public class FormularioRegistoController {
      * @param servico
      * @param aoGuardar
      */
-    
     void preparar(Stage janela,
                   RegistoDTO r,
                   RegistoService servico,
@@ -195,7 +199,7 @@ public class FormularioRegistoController {
                     if (listas.categorias().isEmpty()) {
 
                         aviso.setText(
-                                "Não existem categorias disponíveis."
+                                "Cria uma categoria antes de registar o objeto."
                         );
 
                     }
@@ -223,21 +227,14 @@ public class FormularioRegistoController {
      * @param caixa
      * @param id
      */
-    
     private void selecionar(ComboBox<OpcaoRegisto> caixa,
                             Long id) {
-
-        if (id == null) {
-
-            return;
-
-        }
 
         caixa.getItems()
 
                 .stream()
 
-                .filter(op -> op.id() == id.longValue())
+                .filter(op -> Objects.equals(op.id(), id))
 
                 .findFirst()
 
@@ -250,7 +247,6 @@ public class FormularioRegistoController {
      *
      * @param cat
      */
-    
     private void carregarSubcategorias(OpcaoRegisto cat) {
 
         subcategoria.setValue(null);
@@ -278,8 +274,11 @@ public class FormularioRegistoController {
                     subcategoria.getItems().setAll(lista);
 
                     if (original != null
-                            && original.categoriaId() != null
-                            && cat.id() == original.categoriaId()) {
+
+                            && Objects.equals(
+                                    cat.id(),
+                                    original.categoriaId()
+                            )) {
 
                         selecionar(
 
@@ -310,7 +309,6 @@ public class FormularioRegistoController {
     /**
      * Remove a marca selecionada.
      */
-    
     @FXML
     private void limparMarca() {
 
@@ -321,7 +319,6 @@ public class FormularioRegistoController {
     /**
      * Fecha o formulário sem guardar alterações.
      */
-    
     @FXML
     private void cancelar() {
 
@@ -333,7 +330,6 @@ public class FormularioRegistoController {
      * US01, US05 e US08 - Valida e guarda
      * os dados de um registo.
      */
-    
     @FXML
     private void guardar() {
 
@@ -360,7 +356,7 @@ public class FormularioRegistoController {
                     || estado.getValue() == null) {
 
                 throw new IllegalArgumentException(
-                        "Preenche todos os campos obrigatórios."
+                        "Preenche todos os campos assinalados com *."
                 );
 
             }
@@ -440,7 +436,7 @@ public class FormularioRegistoController {
         } catch (DateTimeException e) {
 
             aviso.setText(
-                    "Hora inválida. Usa HH:mm ou HH:mm:ss."
+                    "Hora inválida. Usa HH:mm ou HH:mm:ss, por exemplo 09:30."
             );
 
         } catch (IllegalArgumentException e) {

@@ -24,479 +24,529 @@ import javafx.stage.Stage;
 import pt.lp.equipa8.cliente.dto.RegistoDTO;
 import pt.lp.equipa8.cliente.service.RegistoService;
 
+/**
+ * Controla a listagem e as operações dos registos.
+ */
 public class RegistosController {
-	
-	 @FXML
-	    private VBox painel;
 
-	    @FXML
-	    private TextField pesquisa;
+    @FXML
+    private VBox painel;
 
-	    @FXML
-	    private ComboBox<String> filtro;
+    @FXML
+    private TextField pesquisa;
 
-	    @FXML
-	    private TableView<RegistoDTO> tabela;
+    @FXML
+    private ComboBox<String> filtro;
 
-	    @FXML
-	    private TableColumn<RegistoDTO, Long> id;
+    @FXML
+    private TableView<RegistoDTO> tabela;
 
-	    @FXML
-	    private TableColumn<RegistoDTO, String> titulo;
+    @FXML
+    private TableColumn<RegistoDTO, Long> id;
 
-	    @FXML
-	    private TableColumn<RegistoDTO, String> local;
+    @FXML
+    private TableColumn<RegistoDTO, String> titulo;
 
-	    @FXML
-	    private TableColumn<RegistoDTO, String> estado;
+    @FXML
+    private TableColumn<RegistoDTO, String> local;
 
-	    @FXML
-	    private TableColumn<RegistoDTO, LocalDate> data;
+    @FXML
+    private TableColumn<RegistoDTO, String> estado;
 
-	    @FXML
-	    private Label aviso;
+    @FXML
+    private TableColumn<RegistoDTO, LocalDate> data;
 
-	    @FXML
-	    private Label detalhe;
+    @FXML
+    private Label aviso;
 
-	    @FXML
-	    private Label total;
+    @FXML
+    private Label detalhe;
 
-	    @FXML
-	    private Button editar;
+    @FXML
+    private Label total;
 
-	    @FXML
-	    private Button eliminar;
+    @FXML
+    private Button editar;
 
-	    private final RegistoService service = new RegistoService();
+    @FXML
+    private Button eliminar;
 
-	    private final ObservableList<RegistoDTO> todos =
-	            FXCollections.observableArrayList();
+    private final RegistoService service = new RegistoService();
 
-	    private final FilteredList<RegistoDTO> visiveis =
-	            new FilteredList<>(todos);
+    private final ObservableList<RegistoDTO> todos =
+            FXCollections.observableArrayList();
 
-	    /**
-	     * Inicializa os componentes gráficos e a tabela.
-	     */
-	    
-	    @FXML
-	    private void initialize() {
+    private final FilteredList<RegistoDTO> visiveis =
+            new FilteredList<>(todos);
 
-	        id.setCellValueFactory(c ->
-	                new ReadOnlyObjectWrapper<>(
-	                        c.getValue().id()
-	                ));
+    /**
+     * Inicializa os componentes gráficos e configura a tabela.
+     */
+    @FXML
+    private void initialize() {
 
-	        titulo.setCellValueFactory(c ->
-	                new ReadOnlyStringWrapper(
-	                        c.getValue().titulo()
-	                ));
+        id.setCellValueFactory(c ->
+                new ReadOnlyObjectWrapper<>(
+                        c.getValue().id()
+                ));
 
-	        local.setCellValueFactory(c ->
-	                new ReadOnlyStringWrapper(
-	                        c.getValue().local()
-	                ));
+        titulo.setCellValueFactory(c ->
+                new ReadOnlyStringWrapper(
+                        c.getValue().titulo()
+                ));
 
-	        estado.setCellValueFactory(c ->
-	                new ReadOnlyStringWrapper(
-	                        c.getValue().estado().name()
-	                ));
+        local.setCellValueFactory(c ->
+                new ReadOnlyStringWrapper(
+                        c.getValue().local()
+                ));
 
-	        data.setCellValueFactory(c ->
-	                new ReadOnlyObjectWrapper<>(
-	                        c.getValue().data()
-	                ));
+        estado.setCellValueFactory(c ->
+                new ReadOnlyStringWrapper(
+                        c.getValue().estado().name()
+                ));
 
-	        data.setCellFactory(col -> new TableCell<>() {
+        // Configura as cores dos estados
+        configurarEstados();
 
-	            @Override
-	            protected void updateItem(LocalDate dia,
-	                                      boolean vazio) {
+        data.setCellValueFactory(c ->
+                new ReadOnlyObjectWrapper<>(
+                        c.getValue().data()
+                ));
 
-	                super.updateItem(dia, vazio);
+        data.setCellFactory(col -> new TableCell<>() {
 
-	                setText(vazio || dia == null
+            @Override
+            protected void updateItem(LocalDate dia,
+                                      boolean vazio) {
 
-	                        ? null
+                super.updateItem(dia, vazio);
 
-	                        : dia.format(
-	                            DateTimeFormatter.ofPattern("dd/MM/yyyy")
-	                        ));
+                setText(vazio || dia == null
 
-	            }
+                        ? null
 
-	        });
+                        : dia.format(
+                            DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                        ));
 
-	        SortedList<RegistoDTO> ordenados =
-	                new SortedList<>(visiveis);
+            }
 
-	        ordenados.comparatorProperty()
-	                .bind(tabela.comparatorProperty());
+        });
 
-	        tabela.setItems(ordenados);
+        SortedList<RegistoDTO> ordenados =
+                new SortedList<>(visiveis);
 
-	        tabela.setPlaceholder(
-	                new Label("Sem registos para apresentar.")
-	        );
+        ordenados.comparatorProperty()
+                .bind(tabela.comparatorProperty());
 
-	        var selecao = tabela.getSelectionModel()
-	                .selectedItemProperty();
+        tabela.setItems(ordenados);
 
-	        editar.disableProperty().bind(selecao.isNull());
+        tabela.setPlaceholder(
+                new Label("Sem registos para apresentar.")
+        );
 
-	        eliminar.disableProperty().bind(selecao.isNull());
+        var selecao = tabela.getSelectionModel()
+                .selectedItemProperty();
 
-	        selecao.addListener((obs, antigo, r) -> {
+        editar.disableProperty().bind(selecao.isNull());
 
-	            detalhe.setText(
+        eliminar.disableProperty().bind(selecao.isNull());
 
-	                    r == null
+        selecao.addListener((obs, antigo, r) -> {
 
-	                    ? ""
+            detalhe.setText(
 
-	                    : (r.hora() == null
-	                            ? ""
-	                            : r.hora() + " • ")
+                    r == null
 
-	                    + r.descricao()
+                    ? ""
 
-	            );
+                    : (r.hora() == null
+                            ? ""
+                            : r.hora() + "   •   ")
 
-	        });
+                    + r.descricao()
 
-	        filtro.getItems().setAll(
+            );
 
-	                "Todos os estados",
-	                "PERDIDO",
-	                "ENCONTRADO"
+        });
 
-	        );
+        filtro.getItems().setAll(
 
-	        filtro.getSelectionModel().selectFirst();
+                "Todos os estados",
+                "PERDIDO",
+                "ENCONTRADO"
 
-	        pesquisa.textProperty()
-	                .addListener((o, a, b) -> filtrar());
+        );
 
-	        filtro.valueProperty()
-	                .addListener((o, a, b) -> filtrar());
+        filtro.getSelectionModel().selectFirst();
 
-	        recarregar();
+        pesquisa.textProperty()
+                .addListener((o, a, b) -> filtrar());
 
-	    }
+        filtro.valueProperty()
+                .addListener((o, a, b) -> filtrar());
 
-	    /**
-	     * Atualiza a tabela com os registos da API.
-	     */
-	    
-	    @FXML
-	    private void recarregar() {
+        recarregar();
 
-	        Pedido.executar(
+    }
 
-	                painel,
-	                aviso,
-	                service::listarRegistos,
+    /**
+     * Configura a apresentação gráfica dos estados.
+     * Apresenta os objetos perdidos a laranja
+     * e os encontrados a verde.
+     */
+    private void configurarEstados() {
 
-	                lista -> {
+        estado.setCellFactory(coluna ->
+                new TableCell<RegistoDTO, String>() {
 
-	                    todos.setAll(lista);
+            private final Label etiqueta = new Label();
 
-	                    filtrar();
+            @Override
+            protected void updateItem(String valor,
+                                      boolean vazio) {
 
-	                }
+                super.updateItem(valor, vazio);
 
-	        );
+                setText(null);
 
-	    }
+                if (vazio || valor == null) {
 
-	    /**
-	     * Normaliza o texto para facilitar a pesquisa.
-	     *
-	     * @param texto
-	     * @return texto normalizado
-	     */
-	    
-	    private String normalizar(String texto) {
+                    setGraphic(null);
 
-	        return Normalizer.normalize(
-	                texto,
-	                Normalizer.Form.NFD
-	        )
-	        .replaceAll("\\p{M}+", "")
-	        .toLowerCase(Locale.ROOT);
+                    return;
 
-	    }
+                }
 
-	    /**
-	     * US02 - Pesquisa objetos por ID, título,
-	     * descrição, local e estado.
-	     */
-	    
-	    @FXML
-	    private void filtrar() {
+                boolean perdido = "PERDIDO".equals(valor);
 
-	        String termo = normalizar(
-	                pesquisa.getText().strip()
-	        );
+                etiqueta.setText(
+                        perdido ? "Perdido" : "Encontrado"
+                );
 
-	        visiveis.setPredicate(r ->
+                etiqueta.getStyleClass().setAll(
 
-	                (filtro.getSelectionModel()
-	                        .getSelectedIndex() <= 0
+                        "label",
 
-	                || r.estado().name()
-	                        .equals(filtro.getValue()))
+                        "etiqueta",
 
-	                &&
+                        perdido ? "perdido" : "encontrado"
 
-	                (termo.equals(r.id().toString())
+                );
 
-	                || normalizar(
+                setGraphic(etiqueta);
 
-	                        r.titulo() + " "
-	                        + r.descricao() + " "
-	                        + Objects.toString(r.local(), "")
+            }
 
-	                ).contains(termo))
+        });
 
-	        );
+    }
 
-	        total.setText(
-	                visiveis.size() + " de " + todos.size()
-	        );
+    /**
+     * Atualiza a tabela com os registos da API.
+     */
+    @FXML
+    private void recarregar() {
 
-	    }
+        Pedido.executar(
 
-	    /**
-	     * US01 e US05 - Abre o formulário
-	     * para criar um novo registo.
-	     */
-	    
-	    @FXML
-	    private void novo() {
-	    	
-	    	System.out.println("Botão Novo Registo pressionado!");
+                painel,
 
-	        abrir(null);
+                aviso,
 
-	    }
+                service::listarRegistos,
 
-	    /**
-	     * US08 - Abre o registo selecionado para edição.
-	     */
-	    
-	    @FXML
-	    private void editar() {
+                lista -> {
 
-	        RegistoDTO registo = tabela.getSelectionModel()
-	                .getSelectedItem();
+                    todos.setAll(lista);
 
-	        if (registo != null) {
+                    filtrar();
 
-	            Pedido.executar(
+                }
 
-	                    painel,
+        );
 
-	                    aviso,
+    }
 
-	                    () -> service.obterRegisto(registo.id()),
+    /**
+     * Normaliza o texto para facilitar a pesquisa.
+     *
+     * @param texto
+     * @return texto normalizado
+     */
+    private String normalizar(String texto) {
 
-	                    this::abrir
+        return Normalizer.normalize(
+                texto,
+                Normalizer.Form.NFD
+        )
+        .replaceAll("\\p{M}+", "")
+        .toLowerCase(Locale.ROOT);
 
-	            );
+    }
 
-	        }
+    /**
+     * US02 - Pesquisa objetos por ID, título,
+     * descrição, local e estado.
+     */
+    @FXML
+    private void filtrar() {
 
-	    }
+        String termo = normalizar(
+                pesquisa.getText().strip()
+        );
 
-	    /**
-	     * Abre o formulário de criação ou edição.
-	     *
-	     * @param original
-	     */
-	    
-	    private void abrir(RegistoDTO original) {
+        visiveis.setPredicate(r ->
 
-	        try {
+                (filtro.getSelectionModel()
+                        .getSelectedIndex() <= 0
 
-	            FXMLLoader loader = new FXMLLoader(
+                || r.estado().name()
+                        .equals(filtro.getValue()))
 
-	                    getClass().getResource(
-	                            "/formularioRegisto.fxml"
-	                    )
+                &&
 
-	            );
+                (termo.equals(r.id().toString())
 
-	            Stage janela = new Stage();
+                || normalizar(
 
-	            janela.initOwner(
-	                    painel.getScene().getWindow()
-	            );
+                        r.titulo() + " "
+                        + r.descricao() + " "
+                        + Objects.toString(r.local(), "")
 
-	            janela.initModality(
-	                    Modality.WINDOW_MODAL
-	            );
+                ).contains(termo))
 
-	            janela.setTitle(
+        );
 
-	                    original == null
+        total.setText(
+                visiveis.size() + " de " + todos.size()
+        );
 
-	                    ? "Novo registo"
+    }
 
-	                    : "Editar registo #" + original.id()
+    /**
+     * US01 e US05 - Abre o formulário
+     * para criar um novo registo.
+     */
+    @FXML
+    private void novo() {
 
-	            );
+        abrir(null);
 
-	            janela.setScene(
-	                    new Scene(loader.load())
-	            );
+    }
 
-	            FormularioRegistoController form =
-	                    loader.getController();
+    /**
+     * US08 - Abre o registo selecionado para edição.
+     */
+    @FXML
+    private void editar() {
 
-	            form.preparar(
+        RegistoDTO registo = tabela.getSelectionModel()
+                .getSelectedItem();
 
-	                    janela,
+        if (registo != null) {
 
-	                    original,
+            Pedido.executar(
 
-	                    service,
+                    painel,
 
-	                    guardado -> {
+                    aviso,
 
-	                        todos.removeIf(r ->
-	                                r.id().equals(guardado.id()));
+                    () -> service.obterRegisto(registo.id()),
 
-	                        todos.addFirst(guardado);
+                    this::abrir
 
-	                        pesquisa.clear();
+            );
 
-	                        filtro.getSelectionModel()
-	                                .selectFirst();
+        }
 
-	                        filtrar();
+    }
 
-	                        tabela.getSelectionModel()
-	                                .select(guardado);
+    /**
+     * Abre o formulário de criação ou edição.
+     *
+     * @param original registo selecionado ou null
+     */
+    private void abrir(RegistoDTO original) {
 
-	                        tabela.scrollTo(guardado);
+        try {
 
-	                        aviso.setText(
+            FXMLLoader loader = new FXMLLoader(
 
-	                                "Registo #"
-	                                + guardado.id()
-	                                + " guardado."
+                    getClass().getResource(
+                            "/formularioRegisto.fxml"
+                    )
 
-	                        );
+            );
 
-	                        janela.close();
+            Stage janela = new Stage();
 
-	                    }
+            janela.initOwner(
+                    painel.getScene().getWindow()
+            );
 
-	            );
+            janela.initModality(
+                    Modality.WINDOW_MODAL
+            );
 
-	            janela.show();
+            janela.setTitle(
 
-	        } catch (IOException e) {
+                    original == null
 
-	            aviso.setText(
-	                    "Erro ao abrir o formulário. "
-	                    + e.getMessage()
-	            );
+                    ? "Novo registo"
 
-	        }
+                    : "Editar registo #" + original.id()
 
-	    }
+            );
 
-	    /**
-	     * US06 - Elimina o registo selecionado.
-	     */
-	    
-	    @FXML
-	    private void eliminar() {
+            janela.setScene(
+                    new Scene(loader.load())
+            );
 
-	        RegistoDTO registo = tabela.getSelectionModel()
-	                .getSelectedItem();
+            FormularioRegistoController form =
+                    loader.getController();
 
-	        if (registo == null) {
+            form.preparar(
 
-	            return;
+                    janela,
 
-	        }
+                    original,
 
-	        TextInputDialog dialogo = new TextInputDialog();
+                    service,
 
-	        dialogo.initOwner(
-	                painel.getScene().getWindow()
-	        );
+                    guardado -> {
 
-	        dialogo.setTitle("Confirmar eliminação");
+                        todos.removeIf(r ->
+                                r.id().equals(guardado.id()));
 
-	        dialogo.setHeaderText(
+                        todos.addFirst(guardado);
 
-	                "Eliminar definitivamente o registo #"
-	                + registo.id()
-	                + " - "
-	                + registo.titulo()
-	                + "?"
+                        pesquisa.clear();
 
-	        );
+                        filtro.getSelectionModel()
+                                .selectFirst();
 
-	        dialogo.setContentText(
-	                "Código de funcionário"
-	        );
+                        filtrar();
 
-	        ((Button) dialogo.getDialogPane()
-	                .lookupButton(ButtonType.OK))
-	                .setText("Eliminar");
+                        tabela.getSelectionModel()
+                                .select(guardado);
 
-	        dialogo.showAndWait().ifPresent(texto ->
+                        tabela.scrollTo(guardado);
 
-	                Pedido.executar(
+                        aviso.setText(
 
-	                        painel,
+                                "Registo #"
+                                + guardado.id()
+                                + " guardado."
 
-	                        aviso,
+                        );
 
-	                        () -> {
+                        janela.close();
 
-	                            service.eliminarRegisto(
+                    }
 
-	                                    registo.id(),
+            );
 
-	                                    Pedido.codigo(
-	                                            texto,
-	                                            "O código de funcionário"
-	                                    )
+            janela.show();
 
-	                            );
+        } catch (IOException e) {
 
-	                            return registo;
+            aviso.setText(
+                    "Falha ao abrir o formulário. "
+                    + e.getMessage()
+            );
 
-	                        },
+        }
 
-	                        removido -> {
+    }
 
-	                            todos.remove(removido);
+    /**
+     * US06 - Elimina o registo selecionado
+     * após confirmação do administrador.
+     */
+    @FXML
+    private void eliminar() {
 
-	                            filtrar();
+        RegistoDTO registo = tabela.getSelectionModel()
+                .getSelectedItem();
 
-	                            aviso.setText(
+        if (registo == null) {
 
-	                                    "Registo #"
-	                                    + removido.id()
-	                                    + " eliminado."
+            return;
 
-	                            );
+        }
 
-	                        }
+        TextInputDialog dialogo = new TextInputDialog();
 
-	                )
+        dialogo.initOwner(
+                painel.getScene().getWindow()
+        );
 
-	        );
+        dialogo.setTitle("Confirmar eliminação");
 
-	    }
+        dialogo.setHeaderText(
 
+                "Eliminar definitivamente #"
+                + registo.id()
+                + " — "
+                + registo.titulo()
+                + "?"
+
+        );
+
+        dialogo.setContentText(
+                "Código de funcionário"
+        );
+
+        ((Button) dialogo.getDialogPane()
+                .lookupButton(ButtonType.OK))
+                .setText("Eliminar");
+
+        dialogo.showAndWait().ifPresent(texto ->
+
+                Pedido.executar(
+
+                        painel,
+
+                        aviso,
+
+                        () -> {
+
+                            service.eliminarRegisto(
+
+                                    registo.id(),
+
+                                    Pedido.codigo(
+                                            texto,
+                                            "O código de funcionário"
+                                    )
+
+                            );
+
+                            return registo;
+
+                        },
+
+                        removido -> {
+
+                            todos.remove(removido);
+
+                            filtrar();
+
+                            aviso.setText(
+
+                                    "Registo #"
+                                    + removido.id()
+                                    + " eliminado."
+
+                            );
+
+                        }
+
+                )
+
+        );
+
+    }
 
 }
