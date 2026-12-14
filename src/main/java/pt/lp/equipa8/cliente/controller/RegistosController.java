@@ -275,6 +275,8 @@ public class RegistosController {
 	    
 	    @FXML
 	    private void novo() {
+	    	
+	    	System.out.println("Botão Novo Registo pressionado!");
 
 	        abrir(null);
 
