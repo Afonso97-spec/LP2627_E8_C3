@@ -1,0 +1,356 @@
+/* ==========================================
+   ESTILO GERAL DA INTERFACE
+   ========================================== */
+
+.registos,
+.ficha-registo,
+.ficha-registo > .viewport {
+
+    -fx-background-color: #f4f7fb;
+    -fx-accent: #087469;
+    -fx-focus-color: #087469;
+    -fx-faint-focus-color: transparent;
+    -fx-font-family: "Arial";
+    -fx-font-size: 14px;
+
+}
+
+.ficha-registo {
+
+    -fx-padding: 0;
+
+}
+
+.registos {
+
+    -fx-padding: 28 32;
+
+}
+
+
+/* ==========================================
+   TÍTULOS E TEXTOS
+   ========================================== */
+
+.registos .label {
+
+    -fx-text-fill: #142d46;
+
+}
+
+.registos .titulo {
+
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+
+}
+
+.registos .seccao {
+
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #087469;
+
+}
+
+.registos .contador {
+
+    -fx-text-fill: #526780;
+    -fx-font-size: 13px;
+
+}
+
+.registos #aviso {
+
+    -fx-text-fill: #425d76;
+    -fx-font-size: 13px;
+
+}
+
+
+/* ==========================================
+   CAMPOS DE INTRODUÇÃO DE DADOS
+   ========================================== */
+
+.registos .button,
+.registos .text-field,
+.registos .combo-box,
+.registos .date-picker,
+.registos .text-area {
+
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: #cedae6;
+    -fx-border-radius: 8;
+    -fx-pref-height: 42;
+    -fx-text-fill: #183852;
+    -fx-prompt-text-fill: #62778d;
+
+}
+
+.registos .text-field {
+
+    -fx-padding: 9 13;
+
+}
+
+.registos .text-area {
+
+    -fx-pref-height: 74;
+    -fx-padding: 4;
+
+}
+
+.registos .text-area .content {
+
+    -fx-background-color: white;
+
+}
+
+
+/* ==========================================
+   DATEPICKER E COMBOBOX
+   ========================================== */
+
+.registos .date-picker > .text-field {
+
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+
+}
+
+.registos .date-picker > .arrow-button,
+.registos .combo-box > .arrow-button {
+
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+
+}
+
+.registos .combo-box > .list-cell {
+
+    -fx-text-fill: #28425a;
+    -fx-padding: 8 12;
+
+}
+
+
+/* ==========================================
+   BOTÕES
+   ========================================== */
+
+.registos .button {
+
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+    -fx-padding: 10 17;
+    -fx-min-width: 76;
+
+}
+
+.registos .button:hover {
+
+    -fx-background-color: #e8eff6;
+
+}
+
+
+/* Botão Novo Registo e Guardar */
+
+.registos .button.principal {
+
+    -fx-background-color: #087469;
+    -fx-border-color: #087469;
+    -fx-text-fill: white;
+
+}
+
+.registos .button.principal:hover {
+
+    -fx-background-color: #055f56;
+
+}
+
+
+/* Botão Eliminar */
+
+.registos .button.perigo {
+
+    -fx-text-fill: #a53644;
+
+}
+
+.registos .button.perigo:hover {
+
+    -fx-background-color: #ffedf0;
+
+}
+
+
+/* Campos selecionados */
+
+.registos .text-field:focused,
+.registos .combo-box:focused,
+.registos .button:focused,
+.registos .text-area:focused,
+.registos .date-picker:focused {
+
+    -fx-border-color: #087469;
+
+}
+
+.registos .button.principal:focused {
+
+    -fx-border-color: #10293e;
+
+}
+
+
+/* ==========================================
+   TABELA DOS REGISTOS
+   ========================================== */
+
+.registos .table-view {
+
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-border-color: #d8e2ec;
+    -fx-border-radius: 11;
+    -fx-background-radius: 11;
+    -fx-padding: 0 0 5 0;
+    -fx-table-cell-border-color: transparent;
+
+}
+
+
+/* Fundo do cabeçalho */
+
+.registos .column-header-background {
+
+    -fx-background-color: #e8eff6;
+    -fx-background-radius: 10 10 0 0;
+
+}
+
+.registos .column-header,
+.registos .filler {
+
+    -fx-background-color: transparent;
+    -fx-pref-height: 45;
+
+}
+
+
+/* Texto do cabeçalho */
+
+.registos .column-header .label {
+
+    -fx-text-fill: #455e77;
+    -fx-alignment: center-left;
+    -fx-padding: 0 15;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+
+}
+
+
+/* Linhas da tabela */
+
+.registos .table-row-cell {
+
+    -fx-cell-size: 44;
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+
+}
+
+.registos .table-row-cell:filled {
+
+    -fx-border-color: transparent transparent #e6ecf2 transparent;
+    -fx-border-width: 0 0 1 4;
+
+}
+
+
+/* Quando o rato passa por cima da linha */
+
+.registos .table-row-cell:filled:hover {
+
+    -fx-background-color: #f0f8f8;
+
+}
+
+
+/* Linha selecionada */
+
+.registos .table-row-cell:filled:selected {
+
+    -fx-background-color: #e7f6f3;
+    -fx-border-color: transparent transparent #e6ecf2 #087469;
+
+}
+
+
+/* Células da tabela */
+
+.registos .table-row-cell .table-cell {
+
+    -fx-alignment: center-left;
+    -fx-padding: 0 12;
+    -fx-text-fill: #142d46;
+    -fx-border-color: transparent;
+
+}
+
+
+/* Título do objeto */
+
+.registos .table-row-cell #titulo {
+
+    -fx-font-weight: bold;
+
+}
+
+
+/* Identificador do registo */
+
+.registos .table-row-cell #id {
+
+    -fx-text-fill: #506d87;
+
+}
+
+
+/* ==========================================
+   ETIQUETAS DOS ESTADOS
+   ========================================== */
+
+.registos .table-cell .etiqueta {
+
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 16;
+    -fx-padding: 5 11;
+
+}
+
+
+/* Estado Perdido - Laranja */
+
+.registos .table-cell .perdido {
+
+    -fx-background-color: #fff1d9;
+    -fx-text-fill: #904d09;
+
+}
+
+
+/* Estado Encontrado - Verde */
+
+.registos .table-cell .encontrado {
+
+    -fx-background-color: #def6ee;
+    -fx-text-fill: #086151;
+
+}
