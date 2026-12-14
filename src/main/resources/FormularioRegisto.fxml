@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="pt.lp.equipa8.cliente.controller.FormularioRegistosController"
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="pt.lp.equipa8.cliente.controller.FormularioRegistoController"
             stylesheets="@registos.css" fitToWidth="true" prefWidth="650" prefHeight="660">
     <VBox fx:id="painel" styleClass="registos" spacing="10">
         <Label fx:id="cabecalho" text="Novo registo" styleClass="titulo"/>
