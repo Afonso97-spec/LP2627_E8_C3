@@ -1,18 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.net.URL?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
 <VBox xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="pt.lp.equipa8.cliente.controller.AdministradoresController"
       fx:id="painel"
-      stylesheets="@styles.css"
       styleClass="registos"
       spacing="16">
 
+    <stylesheets>
+        <URL value="@registos.css"/>
+        <URL value="@styles.css"/>
+    </stylesheets>
+
     <VBox spacing="4">
-        <Label text="ADMINISTRAÇÃO" styleClass="seccao"/>
-        <Label text="Painel do administrador" styleClass="titulo"/>
+        <Label text="ADMINISTRAÇÃO"
+               styleClass="seccao"/>
+
+        <Label text="Painel do administrador"
+               styleClass="titulo"/>
+
         <Label text="Consulta registos e gere categorias e subcategorias."
                styleClass="descricao"/>
     </VBox>
@@ -20,26 +29,41 @@
     <TabPane VBox.vgrow="ALWAYS">
 
         <Tab text="Registos" closable="false">
-            <VBox spacing="12" styleClass="registos">
+            <VBox spacing="12"
+                  styleClass="registos">
+
                 <HBox alignment="CENTER_LEFT" spacing="12">
-                    <Label text="Todos os registos" styleClass="titulo"/>
+                    <Label text="Todos os registos"
+                           styleClass="subtitulo"/>
+
                     <Region HBox.hgrow="ALWAYS"/>
+
                     <Button text="Recarregar"
                             onAction="#recarregarRegistos"/>
                 </HBox>
 
-                <TableView fx:id="tabelaRegistos" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tabelaRegistos"
+                           VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colunaRegistoId"
-                                     text="ID" prefWidth="70"/>
+                                     text="ID"
+                                     prefWidth="70"/>
+
                         <TableColumn fx:id="colunaRegistoTitulo"
-                                     text="Objeto" prefWidth="250"/>
+                                     text="Objeto"
+                                     prefWidth="250"/>
+
                         <TableColumn fx:id="colunaRegistoEstado"
-                                     text="Estado" prefWidth="130"/>
+                                     text="Estado"
+                                     prefWidth="130"/>
+
                         <TableColumn fx:id="colunaRegistoLocal"
-                                     text="Local" prefWidth="200"/>
+                                     text="Local"
+                                     prefWidth="200"/>
+
                         <TableColumn fx:id="colunaRegistoData"
-                                     text="Data" prefWidth="150"/>
+                                     text="Data"
+                                     prefWidth="150"/>
                     </columns>
                 </TableView>
 
@@ -50,15 +74,19 @@
         </Tab>
 
         <Tab text="Categorias" closable="false">
-            <VBox spacing="14" styleClass="registos">
-                <HBox spacing="10" alignment="CENTER_LEFT">
+            <VBox spacing="14"
+                  styleClass="registos">
+
+                <HBox alignment="CENTER_LEFT" spacing="10">
                     <TextField fx:id="nomeCategoriaField"
-                               promptText="Nome da nova categoria"
+                               promptText="Nome da categoria"
                                HBox.hgrow="ALWAYS"/>
+
                     <Button fx:id="criarCategoriaButton"
                             text="Criar categoria"
                             styleClass="principal"
                             onAction="#criarCategoria"/>
+
                     <Button text="Recarregar"
                             onAction="#recarregarCategorias"/>
                 </HBox>
@@ -67,9 +95,12 @@
                            VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colunaCategoriaId"
-                                     text="ID" prefWidth="100"/>
+                                     text="ID"
+                                     prefWidth="100"/>
+
                         <TableColumn fx:id="colunaCategoriaNome"
-                                     text="Categoria" prefWidth="450"/>
+                                     text="Categoria"
+                                     prefWidth="450"/>
                     </columns>
                 </TableView>
 
@@ -78,6 +109,7 @@
                             text="Eliminar selecionada"
                             styleClass="perigo"
                             onAction="#eliminarCategoria"/>
+
                     <Label fx:id="avisoCategorias"
                            styleClass="form-feedback"
                            wrapText="true"
@@ -87,15 +119,18 @@
         </Tab>
 
         <Tab text="Subcategorias" closable="false">
-            <VBox spacing="14" styleClass="registos">
+            <VBox spacing="14"
+                  styleClass="registos">
+
                 <ComboBox fx:id="categoriaSubcategoriasCombo"
                           promptText="Seleciona a categoria"
                           maxWidth="Infinity"/>
 
-                <HBox spacing="10" alignment="CENTER_LEFT">
+                <HBox alignment="CENTER_LEFT" spacing="10">
                     <TextField fx:id="nomeSubcategoriaField"
-                               promptText="Nome da nova subcategoria"
+                               promptText="Nome da subcategoria"
                                HBox.hgrow="ALWAYS"/>
+
                     <Button fx:id="criarSubcategoriaButton"
                             text="Criar subcategoria"
                             styleClass="principal"
@@ -106,9 +141,12 @@
                            VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colunaSubcategoriaId"
-                                     text="ID" prefWidth="100"/>
+                                     text="ID"
+                                     prefWidth="100"/>
+
                         <TableColumn fx:id="colunaSubcategoriaNome"
-                                     text="Subcategoria" prefWidth="450"/>
+                                     text="Subcategoria"
+                                     prefWidth="450"/>
                     </columns>
                 </TableView>
 
@@ -117,6 +155,7 @@
                             text="Eliminar selecionada"
                             styleClass="perigo"
                             onAction="#eliminarSubcategoria"/>
+
                     <Label fx:id="avisoSubcategorias"
                            styleClass="form-feedback"
                            wrapText="true"
