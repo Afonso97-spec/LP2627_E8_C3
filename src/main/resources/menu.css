@@ -1,0 +1,197 @@
+/* ==========================================
+   MENU LATERAL
+   ========================================== */
+
+.menu-equipa {
+
+    -fx-background-color: #10293e;
+
+    -fx-padding: 30 16 24 16;
+
+    -fx-font-family: "Arial";
+
+}
+
+
+/* ==========================================
+   LOGÓTIPO
+   ========================================== */
+
+.menu-equipa .logotipo {
+
+    -fx-text-fill: white;
+
+    -fx-font-size: 23px;
+
+    -fx-font-weight: bold;
+
+    -fx-padding: 0 10 18 12;
+
+}
+
+.menu-equipa .logotipo SVGPath {
+
+    -fx-fill: transparent;
+
+    -fx-stroke: #70e1c7;
+
+    -fx-stroke-width: 2.4;
+
+}
+
+
+/* ==========================================
+   TÍTULOS DAS SECÇÕES
+   ========================================== */
+
+.menu-equipa .grupo {
+
+    -fx-text-fill: #a4c0d0;
+
+    -fx-font-size: 11px;
+
+    -fx-font-weight: bold;
+
+    -fx-padding: 20 0 7 14;
+
+}
+
+
+/* ==========================================
+   BOTÕES DO MENU
+   ========================================== */
+
+.menu-equipa .button {
+
+    -fx-font-size: 15px;
+
+    -fx-text-fill: #dce7f1;
+
+    -fx-background-color: transparent;
+
+    -fx-background-insets: 0;
+
+    -fx-background-radius: 8;
+
+    -fx-alignment: center-left;
+
+    -fx-padding: 10 16;
+
+    -fx-graphic-text-gap: 13;
+
+    -fx-pref-height: 45;
+
+    -fx-cursor: hand;
+
+    -fx-border-radius: 8;
+
+    -fx-border-color: transparent;
+
+}
+
+
+/* ==========================================
+   ÍCONES DOS BOTÕES
+   ========================================== */
+
+.menu-equipa .button SVGPath {
+
+    -fx-fill: transparent;
+
+    -fx-stroke: #dce7f1;
+
+    -fx-stroke-line-join: round;
+
+    -fx-stroke-line-cap: round;
+
+    -fx-stroke-width: 1.65;
+
+}
+
+
+/* Quando o rato passa por cima do botão */
+
+.menu-equipa .button:hover {
+
+    -fx-background-color: #1b4058;
+
+}
+
+
+/* Botão correspondente à página selecionada */
+
+.menu-equipa .button.ativa {
+
+    -fx-background-color: #087469;
+
+    -fx-text-fill: white;
+
+}
+
+
+/* Ícone da página selecionada */
+
+.menu-equipa .button.ativa SVGPath {
+
+    -fx-stroke: white;
+
+}
+
+
+/* Seleção através do teclado */
+
+.menu-equipa .button:focus-visible {
+
+    -fx-border-color: #70e1c7;
+
+}
+
+
+/* ==========================================
+   RODAPÉ DO MENU
+   ========================================== */
+
+.menu-equipa .rodape {
+
+    -fx-border-color: #345066 transparent transparent transparent;
+
+    -fx-padding: 18 0 0 10;
+
+}
+
+.menu-equipa .rodape .label {
+
+    -fx-text-fill: #adc2d1;
+
+    -fx-font-size: 12px;
+
+}
+
+
+/* ==========================================
+   PÁGINAS AINDA NÃO IMPLEMENTADAS
+   ========================================== */
+
+.aviso-menu {
+
+    -fx-background-color: #f4f7fb;
+
+    -fx-padding: 32;
+
+}
+
+.aviso-menu .label {
+
+    -fx-text-fill: #142d46;
+
+    -fx-font-size: 15px;
+
+}
+
+.aviso-menu .titulo-menu {
+
+    -fx-font-weight: bold;
+
+    -fx-font-size: 30px;
+
+}

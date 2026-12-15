@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.*?>
@@ -7,8 +8,8 @@
             fx:controller="pt.lp.equipa8.cliente.controller.FormularioRegistoController"
             stylesheets="@registos.css"
             fitToWidth="true"
-            prefWidth="700"
-            prefHeight="735"
+            prefWidth="600"
+            prefHeight="620"
             styleClass="ficha-registo">
 
     <VBox fx:id="painel"
@@ -212,4 +213,212 @@
 
     </VBox>
 
+=======
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.lp.equipa8.cliente.controller.FormularioRegistoController"
+            stylesheets="@registos.css"
+            fitToWidth="true"
+            prefWidth="700"
+            prefHeight="735"
+            styleClass="ficha-registo">
+
+    <VBox fx:id="painel"
+          styleClass="registos"
+          spacing="10">
+
+        <!-- Cabeçalho -->
+
+        <Label text="PERDIDOS E ACHADOS"
+               styleClass="seccao"/>
+
+        <Label fx:id="cabecalho"
+               text="Novo registo"
+               styleClass="titulo"/>
+
+        <Label text="Os campos com * são obrigatórios."
+               styleClass="contador"/>
+
+        <!-- Organização do formulário -->
+
+        <GridPane hgap="16" vgap="12">
+
+            <columnConstraints>
+
+                <ColumnConstraints percentWidth="50"/>
+
+                <ColumnConstraints percentWidth="50"/>
+
+            </columnConstraints>
+
+            <!-- Estado -->
+
+            <VBox spacing="4">
+
+                <Label text="Estado *"/>
+
+                <ComboBox fx:id="estado"
+                          maxWidth="Infinity"/>
+
+            </VBox>
+
+            <!-- Código de funcionário -->
+
+            <VBox fx:id="blocoAdmin"
+                  spacing="4"
+                  GridPane.columnIndex="1">
+
+                <Label text="Código de funcionário *"/>
+
+                <TextField fx:id="funcionario"/>
+
+            </VBox>
+
+            <!-- Utilizador -->
+
+            <VBox spacing="4"
+                  GridPane.rowIndex="1">
+
+                <Label text="ID de utilizador *"/>
+
+                <TextField fx:id="utilizador"
+                           promptText="ID associado ao registo"/>
+
+            </VBox>
+
+            <!-- Título -->
+
+            <VBox spacing="4"
+                  GridPane.rowIndex="1"
+                  GridPane.columnIndex="1">
+
+                <Label text="Título *"/>
+
+                <TextField fx:id="titulo"
+                           promptText="Ex. Mochila azul"/>
+
+            </VBox>
+
+            <!-- Descrição -->
+
+            <VBox spacing="4"
+                  GridPane.rowIndex="2"
+                  GridPane.columnSpan="2">
+
+                <Label text="Descrição *"/>
+
+                <TextArea fx:id="descricao"
+                          wrapText="true"
+                          prefRowCount="2"/>
+
+            </VBox>
+
+            <!-- Categoria -->
+
+            <VBox spacing="4"
+                  GridPane.rowIndex="3">
+
+                <Label text="Categoria *"/>
+
+                <ComboBox fx:id="categoria"
+                          maxWidth="Infinity"
+                          promptText="Escolher categoria"/>
+
+            </VBox>
+
+            <!-- Subcategoria -->
+
+            <VBox spacing="4"
+                  GridPane.rowIndex="3"
+                  GridPane.columnIndex="1">
+
+                <Label text="Subcategoria *"/>
+
+                <ComboBox fx:id="subcategoria"
+                          maxWidth="Infinity"
+                          promptText="Escolher subcategoria"/>
+
+            </VBox>
+
+            <!-- Marca -->
+
+            <VBox spacing="4"
+                  GridPane.rowIndex="4">
+
+                <Label text="Marca"/>
+
+                <ComboBox fx:id="marca"
+                          promptText="Sem marca"
+                          maxWidth="Infinity"/>
+
+            </VBox>
+
+            <!-- Local -->
+
+            <VBox spacing="4"
+                  GridPane.rowIndex="4"
+                  GridPane.columnIndex="1">
+
+                <Label text="Local"/>
+
+                <TextField fx:id="local"/>
+
+            </VBox>
+
+            <!-- Data -->
+
+            <VBox spacing="4"
+                  GridPane.rowIndex="5">
+
+                <Label text="Data *"/>
+
+                <DatePicker fx:id="data"
+                            editable="false"
+                            maxWidth="Infinity"/>
+
+            </VBox>
+
+            <!-- Hora -->
+
+            <VBox spacing="4"
+                  GridPane.rowIndex="5"
+                  GridPane.columnIndex="1">
+
+                <Label text="Hora"/>
+
+                <TextField fx:id="hora"
+                           promptText="HH:mm"/>
+
+            </VBox>
+
+        </GridPane>
+
+        <!-- Botões e mensagens -->
+
+        <HBox alignment="CENTER_RIGHT" spacing="10">
+
+            <Label fx:id="aviso"
+                   wrapText="true"
+                   HBox.hgrow="ALWAYS"
+                   maxWidth="Infinity"/>
+
+            <Button text="Cancelar"
+                    onAction="#cancelar"
+                    cancelButton="true"/>
+
+            <Button fx:id="guardar"
+                    text="Guardar"
+                    onAction="#guardar"
+                    styleClass="principal"
+                    defaultButton="true"/>
+
+        </HBox>
+
+    </VBox>
+
+>>>>>>> refs/remotes/origin/main
 </ScrollPane>
