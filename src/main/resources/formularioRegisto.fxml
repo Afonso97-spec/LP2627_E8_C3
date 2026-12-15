@@ -135,17 +135,9 @@
 
                 <Label text="Marca"/>
 
-                <HBox spacing="5">
-
-                    <ComboBox fx:id="marca"
-                              promptText="Sem marca"
-                              HBox.hgrow="ALWAYS"
-                              maxWidth="Infinity"/>
-
-                    <Button text="Limpar"
-                            onAction="#limparMarca"/>
-
-                </HBox>
+                <ComboBox fx:id="marca"
+                          promptText="Sem marca"
+                          maxWidth="Infinity"/>
 
             </VBox>
 
