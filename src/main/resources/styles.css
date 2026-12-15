@@ -1,121 +1,70 @@
-.root {
-    -fx-primary: #087469;
-    -fx-sidebar: #10293E;
-    -fx-page-background: #F4F7FB;
-    -fx-text-main: #142D46;
-    -fx-text-muted: #526780;
-    -fx-field-border: #D5DFE8;
-    -fx-danger: #A53644;
-    -fx-font-family: "Arial";
-    -fx-font-size: 15px;
+/* ==========================================
+   SEPARADORES DO PAINEL DE ADMINISTRAÇÃO
+   ========================================== */
+
+.registos .tab-pane {
+    -fx-background-color: #f4f7fb;
 }
 
-.login-root {
-    -fx-background-color: -fx-page-background;
-    -fx-padding: 32px;
+.registos .tab-pane > .tab-header-area {
+    -fx-background-color: #f4f7fb;
+    -fx-padding: 0 0 10 0;
 }
 
-.login-card {
-    -fx-background-color: white;
-    -fx-background-radius: 16px;
-    -fx-border-color: #D8E2EC;
-    -fx-border-radius: 16px;
-    -fx-padding: 36px;
-    -fx-spacing: 18px;
-    -fx-effect: dropshadow(gaussian, rgba(16, 41, 62, 0.12), 24, 0.15, 0, 8);
+.registos .tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: #f4f7fb;
 }
 
-.login-card .label {
-    -fx-text-fill: -fx-text-main;
+.registos .tab-pane > .tab-header-area .headers-region {
+    -fx-background-color: #f4f7fb;
 }
 
-.login-brand {
-    -fx-font-size: 23px;
-    -fx-font-weight: bold;
-}
-
-.pin-icon {
-    -fx-fill: transparent;
-    -fx-stroke: #70E1C7;
-    -fx-stroke-width: 1.75px;
-}
-
-.login-title {
-    -fx-font-size: 30px;
-    -fx-font-weight: bold;
-}
-
-.login-description {
-    -fx-text-fill: -fx-text-muted;
-    -fx-wrap-text: true;
-}
-
-.login-card .text-field,
-.login-card .password-field {
-    -fx-background-color: white;
-    -fx-background-radius: 8px;
-    -fx-border-color: -fx-field-border;
-    -fx-border-radius: 8px;
-    -fx-padding: 12px 13px;
-    -fx-pref-height: 46px;
-    -fx-text-fill: #28425A;
-    -fx-prompt-text-fill: #62778D;
-}
-
-.login-card .text-field:focused,
-.login-card .password-field:focused {
-    -fx-border-color: -fx-primary;
-}
-
-.login-card .button.principal {
-    -fx-background-color: -fx-primary;
-    -fx-background-radius: 8px;
-    -fx-border-color: -fx-primary;
-    -fx-border-radius: 8px;
-    -fx-padding: 12px 17px;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-cursor: hand;
-}
-
-.login-card .button.principal:hover {
-    -fx-background-color: #055F56;
-}
-
-.login-card .hyperlink {
-    -fx-text-fill: -fx-primary;
-    -fx-font-weight: bold;
+.registos .tab-pane .tab {
+    -fx-background-color: #e8eff6;
+    -fx-background-radius: 8 8 0 0;
     -fx-border-color: transparent;
+    -fx-padding: 9 18;
 }
 
-.login-error {
-    -fx-text-fill: -fx-danger;
-    -fx-wrap-text: true;
+.registos .tab-pane .tab:hover {
+    -fx-background-color: #dce8f0;
 }
 
-/* Classes partilhadas para a navegação lateral da aplicação */
-.sidebar {
-    -fx-background-color: -fx-sidebar;
-    -fx-padding: 30px 16px 24px 16px;
+.registos .tab-pane .tab:selected {
+    -fx-background-color: #087469;
 }
 
-.sidebar .nav-button {
-    -fx-background-color: transparent;
-    -fx-text-fill: #DCE7F1;
-    -fx-alignment: center-left;
-    -fx-pref-width: 200px;
+.registos .tab-pane .tab .tab-label {
+    -fx-text-fill: #455e77;
+    -fx-font-family: "Arial";
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
 }
 
-.sidebar .nav-button:hover {
-    -fx-background-color: #1B4058;
-}
-
-.sidebar .nav-button.nav-active {
-    -fx-background-color: -fx-primary;
+.registos .tab-pane .tab:selected .tab-label {
     -fx-text-fill: white;
 }
 
-.sidebar .team-footer {
-    -fx-text-fill: #ADC2D1;
-    -fx-font-size: 12px;
+.registos .tab-pane > .tab-content-area {
+    -fx-background-color: #f4f7fb;
+    -fx-border-color: #d8e2ec;
+    -fx-border-radius: 0 8 8 8;
+    -fx-background-radius: 0 8 8 8;
+}
+
+/* Feedback das operações de administração */
+
+.registos #avisoRegistos,
+.registos #avisoCategorias,
+.registos #avisoSubcategorias {
+    -fx-text-fill: #526780;
+    -fx-font-family: "Arial";
+    -fx-font-size: 13px;
+}
+
+/* Realça o estado de foco nos controlos do painel */
+
+.registos .tab-pane .tab:focused {
+    -fx-focus-color: #087469;
+    -fx-faint-focus-color: transparent;
 }
