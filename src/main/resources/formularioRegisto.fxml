@@ -7,8 +7,8 @@
             fx:controller="pt.lp.equipa8.cliente.controller.FormularioRegistoController"
             stylesheets="@registos.css"
             fitToWidth="true"
-            prefWidth="700"
-            prefHeight="735"
+            prefWidth="600"
+            prefHeight="620"
             styleClass="ficha-registo">
 
     <VBox fx:id="painel"
