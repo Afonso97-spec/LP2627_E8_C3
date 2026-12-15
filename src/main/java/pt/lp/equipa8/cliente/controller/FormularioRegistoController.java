@@ -76,6 +76,9 @@ public class FormularioRegistoController {
 
     private Consumer<RegistoDTO> sucesso;
 
+    /** Primeira opção da lista das marcas: o registo fica sem marca. */
+    private static final OpcaoRegisto SEM_MARCA = new OpcaoRegisto(0, "Sem marca");
+
     private record Listas(
 
             List<OpcaoRegisto> categorias,
@@ -193,8 +196,13 @@ public class FormularioRegistoController {
                     categoria.getItems()
                             .setAll(listas.categorias());
 
-                    marca.getItems()
-                            .setAll(listas.marcas());
+                    // "Sem marca" fica em primeiro lugar e é a opção por defeito
+
+                    marca.getItems().setAll(SEM_MARCA);
+
+                    marca.getItems().addAll(listas.marcas());
+
+                    marca.setValue(SEM_MARCA);
 
                     if (listas.categorias().isEmpty()) {
 
@@ -307,16 +315,6 @@ public class FormularioRegistoController {
     }
 
     /**
-     * Remove a marca selecionada.
-     */
-    @FXML
-    private void limparMarca() {
-
-        marca.setValue(null);
-
-    }
-
-    /**
      * Fecha o formulário sem guardar alterações.
      */
     @FXML
@@ -397,7 +395,7 @@ public class FormularioRegistoController {
 
                     subcategoria.getValue().id(),
 
-                    marca.getValue() == null
+                    marca.getValue() == null || marca.getValue() == SEM_MARCA
                             ? null
                             : marca.getValue().id(),
 
