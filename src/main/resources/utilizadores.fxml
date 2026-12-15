@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.lp.equipa8.cliente.controller.UtilizadoresController"
+      fx:id="painel"
+      stylesheets="@registos.css"
+      styleClass="registos"
+      prefWidth="970"
+      prefHeight="690"
+      spacing="18">
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <VBox spacing="4">
+            <Label text="PERDIDOS E ACHADOS"
+                   styleClass="seccao"/>
+            <Label text="Criar conta"
+                   styleClass="titulo"/>
+        </VBox>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button fx:id="criarButton"
+                text="Criar conta"
+                onAction="#criarConta"
+                styleClass="principal"/>
+    </HBox>
+
+    <Label text="Cria uma conta para registar e pesquisar objetos perdidos com a tua identificação."
+           styleClass="contador"
+           wrapText="true"/>
+
+    <GridPane hgap="16" vgap="14">
+        <columnConstraints>
+            <ColumnConstraints minWidth="140"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="Nome"
+               GridPane.rowIndex="0"
+               GridPane.columnIndex="0"/>
+        <TextField fx:id="nomeField"
+                   promptText="Ex.: Ana Martins"
+                   GridPane.rowIndex="0"
+                   GridPane.columnIndex="1"/>
+
+        <Label text="Email"
+               GridPane.rowIndex="1"
+               GridPane.columnIndex="0"/>
+        <TextField fx:id="emailField"
+                   promptText="ana@example.com"
+                   GridPane.rowIndex="1"
+                   GridPane.columnIndex="1"/>
+
+        <Label text="Palavra-passe"
+               GridPane.rowIndex="2"
+               GridPane.columnIndex="0"/>
+        <PasswordField fx:id="passwordField"
+                       promptText="Introduz a palavra-passe"
+                       GridPane.rowIndex="2"
+                       GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <Label fx:id="aviso"
+           styleClass="contador"
+           wrapText="true"/>
+
+</VBox>
