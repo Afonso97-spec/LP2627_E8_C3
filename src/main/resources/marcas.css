@@ -1,0 +1,74 @@
+/* ==========================================
+   MARCAS
+   Complementa o registos.css (cores, botões,
+   campos e tabelas vêm de lá).
+   ========================================== */
+
+
+/* Texto de descrição por baixo do título */
+
+.registos .descricao {
+
+    -fx-text-fill: #526780;
+    -fx-font-size: 15px;
+
+}
+
+
+/* Subtítulo do painel lateral */
+
+.registos .subtitulo {
+
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+
+}
+
+
+/* Painel lateral com os registos da marca */
+
+.registos .lateral {
+
+    -fx-background-color: white;
+    -fx-border-color: #d8e2ec;
+    -fx-border-radius: 11;
+    -fx-background-radius: 11;
+    -fx-padding: 16;
+
+}
+
+.registos .lateral .table-view {
+
+    -fx-border-color: #e6ecf2;
+
+}
+
+
+/* Nome da marca e objeto do registo a negrito */
+
+.registos .table-row-cell #nome,
+.registos .table-row-cell #registoObjeto {
+
+    -fx-font-weight: bold;
+
+}
+
+
+/* Identificadores a cinzento */
+
+.registos .table-row-cell #registoId,
+.registos .table-row-cell #registos {
+
+    -fx-text-fill: #506d87;
+
+}
+
+
+/* Mensagem de erro no formulário */
+
+.registos .erro {
+
+    -fx-text-fill: #a53644;
+    -fx-font-size: 13px;
+
+}
