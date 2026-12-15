@@ -6,7 +6,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>pt.lp.equipa8</groupId>
+
     <artifactId>registos-c3</artifactId>
+
     <version>1.0.0</version>
 
     <properties>
@@ -21,6 +23,8 @@
 
     </properties>
 
+    <!-- DEPENDÊNCIAS DO PROJETO -->
+
     <dependencies>
 
         <!-- JavaFX Controls -->
@@ -28,7 +32,9 @@
         <dependency>
 
             <groupId>org.openjfx</groupId>
+
             <artifactId>javafx-controls</artifactId>
+
             <version>${javafx.version}</version>
 
         </dependency>
@@ -38,7 +44,9 @@
         <dependency>
 
             <groupId>org.openjfx</groupId>
+
             <artifactId>javafx-fxml</artifactId>
+
             <version>${javafx.version}</version>
 
         </dependency>
@@ -48,7 +56,9 @@
         <dependency>
 
             <groupId>com.fasterxml.jackson.core</groupId>
+
             <artifactId>jackson-databind</artifactId>
+
             <version>${jackson.version}</version>
 
         </dependency>
@@ -58,16 +68,22 @@
         <dependency>
 
             <groupId>com.fasterxml.jackson.datatype</groupId>
+
             <artifactId>jackson-datatype-jsr310</artifactId>
+
             <version>${jackson.version}</version>
 
         </dependency>
 
     </dependencies>
 
+    <!-- CONFIGURAÇÃO DO MAVEN -->
+
     <build>
 
         <plugins>
+
+            <!-- Maven Compiler Plugin -->
 
             <plugin>
 
@@ -77,7 +93,15 @@
 
                 <version>3.13.0</version>
 
+                <configuration>
+
+                    <release>21</release>
+
+                </configuration>
+
             </plugin>
+
+            <!-- JavaFX Maven Plugin -->
 
             <plugin>
 
@@ -89,7 +113,7 @@
 
                 <configuration>
 
-                    <mainClass>pt.lp.equipa8.cliente.ArranqueRegistos</mainClass>
+                    <mainClass>pt.lp.equipa8.cliente.App</mainClass>
 
                 </configuration>
 
