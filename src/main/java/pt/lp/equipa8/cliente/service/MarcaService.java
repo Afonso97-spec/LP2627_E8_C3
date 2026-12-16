@@ -6,79 +6,66 @@ import pt.lp.equipa8.cliente.dto.MarcaDTO;
 import pt.lp.equipa8.cliente.dto.NomeRequest;
 import pt.lp.equipa8.cliente.dto.RegistoDTO;
 
-/**
- * Comunicação com a API para as marcas (US15, US16 e US17).
- */
 public class MarcaService {
 
-	private final ApiService api = new ApiService();
+    private final ApiService api = ApiService.atual();
 
-	/**
-	 * Lista todas as marcas.
-	 *
-	 * GET /api/marcas
-	 *
-	 * @return lista de marcas
-	 */
-	public List<MarcaDTO> listarMarcas() {
+    /**
+     * Lista as marcas existentes.
+     * @return lista de marcas
+     */
+    public List<MarcaDTO> listarMarcas() {
 
-		return api.listar("/marcas", MarcaDTO.class);
+        return api.listar("/marcas", MarcaDTO.class);
+    }
 
-	}
+    /**
+     * Cria uma marca.
+     * @param nome nome da marca
+     * @return marca criada
+     */
+    public MarcaDTO criarMarca(String nome) {
 
-	/**
-	 * US17 - Regista uma marca.
-	 *
-	 * POST /api/marcas
-	 *
-	 * @param nome nome da marca
-	 * @return marca criada, com o id gerado pela API
-	 */
-	public MarcaDTO criarMarca(String nome) {
+        return api.post(
+                "/marcas",
+                new NomeRequest(nome),
+                MarcaDTO.class
+        );
+    }
 
-		return api.post("/marcas", new NomeRequest(nome), MarcaDTO.class);
+    /**
+     * Atualiza uma marca.
+     * @param id identificador da marca
+     * @param nome novo nome
+     * @return marca atualizada
+     */
+    public MarcaDTO atualizarMarca(long id, String nome) {
 
-	}
+        return api.put(
+                "/marcas/" + id,
+                new NomeRequest(nome),
+                MarcaDTO.class
+        );
+    }
 
-	/**
-	 * US16 - Edita o nome de uma marca.
-	 *
-	 * PUT /api/marcas/{id}
-	 *
-	 * @param id identificador da marca
-	 * @param nome novo nome
-	 * @return marca atualizada
-	 */
-	public MarcaDTO atualizarMarca(long id, String nome) {
+    /**
+     * Elimina uma marca.
+     * @param id identificador da marca
+     */
+    public void eliminarMarca(long id) {
 
-		return api.put("/marcas/" + id, new NomeRequest(nome), MarcaDTO.class);
+        api.delete("/marcas/" + id);
+    }
 
-	}
+    /**
+     * Consulta os registos disponíveis.
+     * @return lista de registos
+     */
+    public List<RegistoDTO> listarRegistos() {
 
-	/**
-	 * US15 - Elimina uma marca.
-	 *
-	 * DELETE /api/marcas/{id}
-	 *
-	 * @param id identificador da marca
-	 */
-	public void eliminarMarca(long id) {
-
-		api.delete("/marcas/" + id);
-
-	}
-
-	/**
-	 * Lista todos os registos, para mostrar os registos de cada marca.
-	 *
-	 * GET /api/registos
-	 *
-	 * @return lista de registos
-	 */
-	public List<RegistoDTO> listarRegistos() {
-
-		return api.listar("/registos", RegistoDTO.class);
-
-	}
-
+        return api.listar(
+                "/registos",
+                RegistoDTO.class
+        );
+    }
 }
