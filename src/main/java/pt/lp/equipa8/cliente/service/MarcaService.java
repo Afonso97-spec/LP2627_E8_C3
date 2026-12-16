@@ -14,9 +14,11 @@ public class MarcaService {
      * Lista as marcas existentes.
      * @return lista de marcas
      */
+    
     public List<MarcaDTO> listarMarcas() {
 
         return api.listar("/marcas", MarcaDTO.class);
+        
     }
 
     /**
@@ -24,13 +26,11 @@ public class MarcaService {
      * @param nome nome da marca
      * @return marca criada
      */
+    
     public MarcaDTO criarMarca(String nome) {
 
-        return api.post(
-                "/marcas",
-                new NomeRequest(nome),
-                MarcaDTO.class
-        );
+        return api.post("/marcas",new NomeRequest(nome),MarcaDTO.class);
+        
     }
 
     /**
@@ -39,33 +39,32 @@ public class MarcaService {
      * @param nome novo nome
      * @return marca atualizada
      */
+    
     public MarcaDTO atualizarMarca(long id, String nome) {
 
-        return api.put(
-                "/marcas/" + id,
-                new NomeRequest(nome),
-                MarcaDTO.class
-        );
+        return api.put("/marcas/" + id,new NomeRequest(nome),MarcaDTO.class);
+        
     }
 
     /**
      * Elimina uma marca.
      * @param id identificador da marca
      */
+    
     public void eliminarMarca(long id) {
 
         api.delete("/marcas/" + id);
+        
     }
 
     /**
      * Consulta os registos disponíveis.
      * @return lista de registos
      */
+    
     public List<RegistoDTO> listarRegistos() {
 
-        return api.listar(
-                "/registos",
-                RegistoDTO.class
-        );
+        return api.listar("/registos",RegistoDTO.class);
+    
     }
 }
