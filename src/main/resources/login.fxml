@@ -1,23 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<<<<<<< HEAD
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.*?>
 
 <VBox xmlns:fx="http://javafx.com/fxml/1"
-
       fx:id="painel"
-
       fx:controller="pt.lp.equipa8.cliente.controller.LoginController"
-
       stylesheets="@registos.css"
-
       styleClass="registos"
-
       spacing="13"
-
       prefWidth="460"
-
       prefHeight="500">
 
     <Label text="Perdidos e Achados"
@@ -51,62 +43,3 @@
            wrapText="true"/>
 
 </VBox>
-=======
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.SVGPath?>
-
-<StackPane xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="pt.lp.equipa8.cliente.controller.LoginController"
-           fx:id="painel"
-           stylesheets="@styles.css"
-           styleClass="login-root"
-           prefWidth="1000"
-           prefHeight="700">
-
-    <VBox styleClass="login-card"
-          maxWidth="430"
-          spacing="18">
-
-        <HBox alignment="CENTER" spacing="10">
-            <SVGPath content="M12 22S3 14 3 10a9 9 0 1 1 18 0c0 4-9 12-9 12Z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
-                     styleClass="pin-icon"/>
-            <Label text="Perdidos" styleClass="login-brand"/>
-        </HBox>
-
-        <Label text="Entrar na conta" styleClass="login-title"/>
-        <Label text="Acede ao sistema de Perdidos e Achados."
-               styleClass="login-description"
-               wrapText="true"/>
-
-        <VBox spacing="7">
-            <Label text="Email"/>
-            <TextField fx:id="emailField"
-                       promptText="ana@example.com"/>
-        </VBox>
-
-        <VBox spacing="7">
-            <Label text="Palavra-passe"/>
-            <PasswordField fx:id="passwordField"
-                           promptText="Introduz a palavra-passe"/>
-        </VBox>
-
-        <Button fx:id="entrarButton"
-                text="Entrar"
-                onAction="#entrar"
-                defaultButton="true"
-                styleClass="principal"
-                maxWidth="Infinity"/>
-
-        <HBox alignment="CENTER" spacing="5">
-            <Label text="Ainda não tens conta?"/>
-            <Hyperlink text="Criar conta"
-                       onAction="#abrirCriarConta"/>
-        </HBox>
-
-        <Label fx:id="mensagem"
-               styleClass="login-error"
-               wrapText="true"/>
-    </VBox>
-</StackPane>
->>>>>>> refs/remotes/origin/main
