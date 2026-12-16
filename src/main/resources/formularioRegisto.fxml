@@ -35,6 +35,8 @@
 
             </columnConstraints>
 
+            <!-- Estado -->
+
             <VBox spacing="4">
 
                 <Label text="Estado *"/>
@@ -43,6 +45,8 @@
                           maxWidth="Infinity"/>
 
             </VBox>
+
+            <!-- Utilizador -->
 
             <VBox spacing="4"
                   GridPane.rowIndex="1">
@@ -54,6 +58,8 @@
 
             </VBox>
 
+            <!-- Título -->
+
             <VBox spacing="4"
                   GridPane.rowIndex="1"
                   GridPane.columnIndex="1">
@@ -64,6 +70,8 @@
                            promptText="Ex. Mochila azul"/>
 
             </VBox>
+
+            <!-- Descrição -->
 
             <VBox spacing="4"
                   GridPane.rowIndex="2"
@@ -77,6 +85,8 @@
 
             </VBox>
 
+            <!-- Categoria -->
+
             <VBox spacing="4"
                   GridPane.rowIndex="3">
 
@@ -87,6 +97,8 @@
                           promptText="Escolher categoria"/>
 
             </VBox>
+
+            <!-- Subcategoria -->
 
             <VBox spacing="4"
                   GridPane.rowIndex="3"
@@ -100,24 +112,20 @@
 
             </VBox>
 
+            <!-- Marca -->
+
             <VBox spacing="4"
                   GridPane.rowIndex="4">
 
                 <Label text="Marca"/>
 
-                <HBox spacing="5">
-
-                    <ComboBox fx:id="marca"
-                              promptText="Sem marca"
-                              HBox.hgrow="ALWAYS"
-                              maxWidth="Infinity"/>
-
-                    <Button text="Limpar"
-                            onAction="#limparMarca"/>
-
-                </HBox>
+                <ComboBox fx:id="marca"
+                          promptText="Sem Marca"
+                          maxWidth="Infinity"/>
 
             </VBox>
+
+            <!-- Local -->
 
             <VBox spacing="4"
                   GridPane.rowIndex="4"
@@ -129,6 +137,8 @@
 
             </VBox>
 
+            <!-- Data -->
+
             <VBox spacing="4"
                   GridPane.rowIndex="5">
 
@@ -139,6 +149,8 @@
                             maxWidth="Infinity"/>
 
             </VBox>
+
+            <!-- Hora -->
 
             <VBox spacing="4"
                   GridPane.rowIndex="5"
@@ -152,6 +164,8 @@
             </VBox>
 
         </GridPane>
+
+        <!-- Botões do formulário -->
 
         <HBox alignment="CENTER_RIGHT" spacing="10">
 
