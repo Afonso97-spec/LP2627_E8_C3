@@ -33,9 +33,10 @@
 
         <Region HBox.hgrow="ALWAYS"/>
 
-        <Button text="+ Nova marca"
-                onAction="#nova"
-                styleClass="principal"/>
+        <Button fx:id="novaMarca"
+        text="+ Nova marca"
+        onAction="#nova"
+        styleClass="principal"/>
 
     </HBox>
 

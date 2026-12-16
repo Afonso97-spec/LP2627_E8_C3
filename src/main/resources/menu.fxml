@@ -11,8 +11,6 @@
             prefWidth="1202"
             prefHeight="710">
 
-    <!-- MENU LATERAL -->
-
     <left>
 
         <VBox styleClass="menu-equipa"
@@ -20,26 +18,18 @@
               minWidth="232"
               spacing="5">
 
-            <!-- LOGÓTIPO -->
-
             <Label text="Perdidos"
                    styleClass="logotipo"
                    graphicTextGap="14">
 
                 <graphic>
-
                     <SVGPath content="M13 28 Q1 17 1 12 A12 12 0 1 1 25 12 Q25 17 13 28 Z M8.5 12 A4.5 4.5 0 1 1 17.5 12 A4.5 4.5 0 1 1 8.5 12 Z"/>
-
                 </graphic>
 
             </Label>
 
-            <!-- OCORRÊNCIAS -->
-
             <Label text="OCORRÊNCIAS"
                    styleClass="grupo"/>
-
-            <!-- REGISTOS -->
 
             <Button fx:id="registos"
                     text="Registos"
@@ -48,34 +38,25 @@
                     maxWidth="Infinity">
 
                 <graphic>
-
                     <SVGPath content="M6 3H3V19H17V3H14 M7 1H13V5H7Z M7 10H13 M7 14H11"/>
-
                 </graphic>
 
             </Button>
 
-            <!-- HISTÓRICO -->
-
-            <Button text="Histórico"
+            <Button fx:id="historico"
+                    text="Histórico"
                     userData="historico.fxml"
                     onAction="#navegar"
                     maxWidth="Infinity">
 
                 <graphic>
-
                     <SVGPath content="M1 9A9 9 0 1 1 4 17 M1 4V9H6 M10 5V10L14 12"/>
-
                 </graphic>
 
             </Button>
 
-            <!-- CLASSIFICAÇÃO -->
-
             <Label text="CLASSIFICAÇÃO"
                    styleClass="grupo"/>
-
-            <!-- CATEGORIAS -->
 
             <Button text="Categorias"
                     userData="categorias.fxml"
@@ -83,14 +64,10 @@
                     maxWidth="Infinity">
 
                 <graphic>
-
                     <SVGPath content="M1 4H8L10 7H19V17H1Z"/>
-
                 </graphic>
 
             </Button>
-
-            <!-- SUBCATEGORIAS -->
 
             <Button text="Subcategorias"
                     userData="subcategorias.fxml"
@@ -98,14 +75,10 @@
                     maxWidth="Infinity">
 
                 <graphic>
-
                     <SVGPath content="M2 2V16H10 M2 5H10 M10 2H18V8H10Z M10 13H18V19H10Z"/>
-
                 </graphic>
 
             </Button>
-
-            <!-- MARCAS -->
 
             <Button text="Marcas"
                     userData="marcas.fxml"
@@ -113,41 +86,36 @@
                     maxWidth="Infinity">
 
                 <graphic>
-
                     <SVGPath content="M1 1H10L19 10L10 19L1 10Z M6 6H6.5"/>
-
                 </graphic>
 
             </Button>
 
-            <!-- CONTA -->
-
             <Label text="CONTA"
                    styleClass="grupo"/>
 
-            <!-- UTILIZADORES -->
-
-            <Button text="Utilizadores"
+            <Button fx:id="pessoas"
+                    text="Utilizadores"
                     userData="utilizadores.fxml"
                     onAction="#navegar"
                     maxWidth="Infinity">
 
                 <graphic>
-
                     <SVGPath content="M2 19V17Q2 12 10 12Q18 12 18 17V19 M6 5A4 4 0 1 1 14 5A4 4 0 1 1 6 5Z"/>
-
                 </graphic>
 
             </Button>
 
-            <!-- ESPAÇO FLEXÍVEL -->
-
             <Region VBox.vgrow="ALWAYS"/>
 
-            <!-- RODAPÉ -->
+            <Label fx:id="perfil"
+                   style="-fx-text-fill: #70e1c7;"/>
 
-            <VBox styleClass="rodape"
-                  spacing="4">
+            <Button text="Terminar sessão"
+                    onAction="#sair"
+                    maxWidth="Infinity"/>
+
+            <VBox styleClass="rodape" spacing="4">
 
                 <Label text="Universidade Portucalense"/>
 

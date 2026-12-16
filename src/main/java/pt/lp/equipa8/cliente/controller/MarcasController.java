@@ -22,7 +22,7 @@ import javafx.stage.Stage;
 import pt.lp.equipa8.cliente.dto.MarcaDTO;
 import pt.lp.equipa8.cliente.dto.RegistoDTO;
 import pt.lp.equipa8.cliente.service.MarcaService;
-
+import pt.lp.equipa8.cliente.service.ApiService;
 /**
  * Controla a listagem e as operações das marcas (US15, US16 e US17)
  * e mostra os registos de cada marca (relação 1:N Marca - Registo).
@@ -76,6 +76,9 @@ public class MarcasController {
 
     @FXML
     private Button eliminar;
+    
+    @FXML
+    private Button novaMarca;
 
     private final MarcaService service = new MarcaService();
 
@@ -92,59 +95,100 @@ public class MarcasController {
     private record Dados(List<MarcaDTO> marcas, List<RegistoDTO> registos) {}
 
     /**
-     * Inicializa as tabelas, a pesquisa e a seleção.
+     * Inicializa a página das marcas e configura as permissões.
      */
     @FXML
     private void initialize() {
 
-        // Tabela das marcas
+        if (!ApiService.atual().perfil().administrador()) {
+
+            for (Button botao :
+                    List.of(novaMarca, editar, eliminar)) {
+
+                botao.setVisible(false);
+
+                botao.setManaged(false);
+            }
+        }
 
         id.setCellValueFactory(c ->
-                new ReadOnlyObjectWrapper<>(c.getValue().id()));
+
+                new ReadOnlyObjectWrapper<>(
+                        c.getValue().id()
+                ));
 
         nome.setCellValueFactory(c ->
-                new ReadOnlyStringWrapper(c.getValue().nome()));
+
+                new ReadOnlyStringWrapper(
+                        c.getValue().nome()
+                ));
 
         registos.setCellValueFactory(c ->
-                new ReadOnlyObjectWrapper<>(c.getValue().totalRegistos()));
 
-        SortedList<MarcaDTO> ordenadas = new SortedList<>(visiveis);
+                new ReadOnlyObjectWrapper<>(
+                        c.getValue().totalRegistos()
+                ));
 
-        ordenadas.comparatorProperty().bind(tabela.comparatorProperty());
+        SortedList<MarcaDTO> ordenadas =
+                new SortedList<>(visiveis);
+
+        ordenadas.comparatorProperty().bind(
+                tabela.comparatorProperty()
+        );
 
         tabela.setItems(ordenadas);
 
-        tabela.setPlaceholder(new Label("Sem marcas para apresentar."));
-
-        // Tabela dos registos da marca selecionada
+        tabela.setPlaceholder(
+                new Label("Sem marcas para apresentar.")
+        );
 
         registoId.setCellValueFactory(c ->
-                new ReadOnlyObjectWrapper<>(c.getValue().id()));
+
+                new ReadOnlyObjectWrapper<>(
+                        c.getValue().id()
+                ));
 
         registoObjeto.setCellValueFactory(c ->
-                new ReadOnlyStringWrapper(c.getValue().titulo()));
+
+                new ReadOnlyStringWrapper(
+                        c.getValue().titulo()
+                ));
 
         registoEstado.setCellValueFactory(c ->
-                new ReadOnlyStringWrapper(c.getValue().estado().name()));
+
+                new ReadOnlyStringWrapper(
+                        c.getValue().estado().name()
+                ));
 
         configurarEstados();
 
-        tabelaRegistos.setPlaceholder(new Label("Sem registos."));
+        tabelaRegistos.setPlaceholder(
+                new Label("Sem registos.")
+        );
 
-        // Editar e Eliminar só com uma marca selecionada
+        var selecao = tabela.getSelectionModel()
+                .selectedItemProperty();
 
-        var selecao = tabela.getSelectionModel().selectedItemProperty();
+        editar.disableProperty().bind(
+                selecao.isNull()
+        );
 
-        editar.disableProperty().bind(selecao.isNull());
+        eliminar.disableProperty().bind(
+                selecao.isNull()
+        );
 
-        eliminar.disableProperty().bind(selecao.isNull());
+        selecao.addListener(
 
-        selecao.addListener((obs, antiga, marca) -> mostrarRegistos(marca));
+                (obs, antiga, marca) ->
+                        mostrarRegistos(marca)
+        );
 
-        pesquisa.textProperty().addListener((o, a, b) -> filtrar());
+        pesquisa.textProperty().addListener(
+
+                (o, a, b) -> filtrar()
+        );
 
         recarregar();
-
     }
 
     /**
