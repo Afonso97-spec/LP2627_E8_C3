@@ -31,6 +31,13 @@
             <Label text="OCORRÊNCIAS"
                    styleClass="grupo"/>
 
+            <Button fx:id="novoRegisto" text="Novo registo"
+                    onAction="#novo" maxWidth="Infinity">
+                <graphic>
+                    <SVGPath content="M10 1V19 M1 10H19"/>
+                </graphic>
+            </Button>
+
             <Button fx:id="registos"
                     text="Registos"
                     userData="registos.fxml"
@@ -55,10 +62,17 @@
 
             </Button>
 
-            <Label text="CLASSIFICAÇÃO"
+            <Button fx:id="encontrados" text="Encontrados"
+                    userData="registos.fxml" onAction="#navegar" maxWidth="Infinity">
+                <graphic>
+                    <SVGPath content="M1 9A8 8 0 1 1 17 9A8 8 0 1 1 1 9 M15 15L20 20 M5 9L8 12L13 6"/>
+                </graphic>
+            </Button>
+
+            <Label fx:id="classificacao" text="CLASSIFICAÇÃO"
                    styleClass="grupo"/>
 
-            <Button text="Categorias"
+            <Button fx:id="categorias" text="Categorias"
                     userData="categorias.fxml"
                     onAction="#navegar"
                     maxWidth="Infinity">
@@ -69,7 +83,7 @@
 
             </Button>
 
-            <Button text="Subcategorias"
+            <Button fx:id="subcategorias" text="Subcategorias"
                     userData="subcategorias.fxml"
                     onAction="#navegar"
                     maxWidth="Infinity">
@@ -80,7 +94,7 @@
 
             </Button>
 
-            <Button text="Marcas"
+            <Button fx:id="marcas" text="Marcas"
                     userData="marcas.fxml"
                     onAction="#navegar"
                     maxWidth="Infinity">
@@ -91,7 +105,7 @@
 
             </Button>
 
-            <Label text="CONTA"
+            <Label fx:id="conta" text="CONTA"
                    styleClass="grupo"/>
 
             <Button fx:id="pessoas"
@@ -108,12 +122,37 @@
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <Label fx:id="perfil"
-                   style="-fx-text-fill: #70e1c7;"/>
+			<!-- Nome do utilizador autenticado -->
 
-            <Button text="Terminar sessão"
-                    onAction="#sair"
-                    maxWidth="Infinity"/>
+			<Label fx:id="perfil"
+       		minWidth="0"
+       		maxWidth="200"
+       		style="-fx-text-fill: #70e1c7;"/>
+
+			<!-- Informações da conta -->
+
+			<VBox fx:id="dadosConta"
+      		spacing="5"
+      		visible="false"
+      		managed="false">
+
+    <Label fx:id="emailPerfil"
+           minWidth="0"
+           maxWidth="200"
+           style="-fx-text-fill: #c1d5e5;
+                  -fx-font-size: 12px;"/>
+
+    <Label text="●  Sessão ativa"
+           style="-fx-text-fill: #70e1c7;
+                  -fx-font-size: 12px;"/>
+
+</VBox>
+
+<!-- Terminar sessão -->
+
+<Button text="Terminar sessão"
+        onAction="#sair"
+        maxWidth="Infinity"/>
 
             <VBox styleClass="rodape" spacing="4">
 

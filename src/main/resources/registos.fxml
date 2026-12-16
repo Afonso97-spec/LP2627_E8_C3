@@ -2,6 +2,7 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
 
 <VBox xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="pt.lp.equipa8.cliente.controller.RegistosController"
@@ -11,6 +12,8 @@
       prefWidth="970"
       prefHeight="690"
       spacing="18">
+
+    <!-- Cabeçalho -->
 
     <HBox alignment="CENTER_LEFT" spacing="10">
 
@@ -27,25 +30,151 @@
 
         <Region HBox.hgrow="ALWAYS"/>
 
-        <Button text="+ Novo registo"
+        <Button fx:id="criar"
+                text="+ Novo registo"
                 onAction="#novo"
                 styleClass="principal"/>
 
     </HBox>
 
-    <HBox spacing="10" alignment="CENTER_LEFT">
+    <!-- Indicadores -->
 
-        <TextField fx:id="pesquisa"
-                   promptText="Pesquisar por ID, título, descrição ou local"
-                   HBox.hgrow="ALWAYS"/>
+    <HBox fx:id="indicadores" spacing="14">
 
-        <ComboBox fx:id="filtro"
-                  prefWidth="185"/>
+        <!-- Total de registos -->
 
-        <Button text="Recarregar"
-                onAction="#recarregar"/>
+        <HBox styleClass="indicador,cardTotal"
+              alignment="CENTER_LEFT"
+              spacing="12"
+              prefWidth="0"
+              minWidth="0"
+              HBox.hgrow="ALWAYS">
+
+            <StackPane styleClass="iconeResumo"
+                       minWidth="38"
+                       minHeight="38"
+                       maxHeight="38">
+
+                <SVGPath content="M6 3H3V20H18V3H15 M7 1H14V5H7Z M7 10H14 M7 15H12"/>
+
+            </StackPane>
+
+            <VBox spacing="2">
+
+                <Label text="Total de registos"
+                       styleClass="nomeResumo"/>
+
+                <Label fx:id="numTotal"
+                       text="0"
+                       styleClass="valorResumo"/>
+
+            </VBox>
+
+        </HBox>
+
+        <!-- Perdidos -->
+
+        <HBox styleClass="indicador,cardPerdidos"
+              alignment="CENTER_LEFT"
+              spacing="12"
+              prefWidth="0"
+              minWidth="0"
+              HBox.hgrow="ALWAYS">
+
+            <StackPane styleClass="iconeResumo"
+                       minWidth="38"
+                       minHeight="38"
+                       maxHeight="38">
+
+                <SVGPath content="M1 9A8 8 0 1 1 17 9A8 8 0 1 1 1 9 M15 15L20 20"/>
+
+            </StackPane>
+
+            <VBox spacing="2">
+
+                <Label text="Perdidos"
+                       styleClass="nomeResumo"/>
+
+                <Label fx:id="numPerdidos"
+                       text="0"
+                       styleClass="valorResumo"/>
+
+            </VBox>
+
+        </HBox>
+
+        <!-- Recuperados -->
+
+        <HBox styleClass="indicador,cardRecuperados"
+              alignment="CENTER_LEFT"
+              spacing="12"
+              prefWidth="0"
+              minWidth="0"
+              HBox.hgrow="ALWAYS">
+
+            <StackPane styleClass="iconeResumo"
+                       minWidth="38"
+                       minHeight="38"
+                       maxHeight="38">
+
+                <SVGPath content="M1 11A10 10 0 1 1 21 11A10 10 0 1 1 1 11 M6 11L10 15L16 7"/>
+
+            </StackPane>
+
+            <VBox spacing="2">
+
+                <Label text="Recuperados"
+                       styleClass="nomeResumo"/>
+
+                <Label fx:id="numRecuperados"
+                       text="0"
+                       styleClass="valorResumo"/>
+
+            </VBox>
+
+        </HBox>
 
     </HBox>
+
+    <!-- Pesquisa e filtros -->
+
+    <GridPane fx:id="barra"
+              hgap="9"
+              vgap="10">
+
+        <TextField fx:id="pesquisa"
+                   minWidth="0"
+                   maxWidth="Infinity"
+                   promptText="Pesquisar por ID, título, descrição ou local"/>
+
+        <ComboBox fx:id="categoria"
+                  accessibleText="Categoria"
+                  minWidth="0"
+                  maxWidth="Infinity"/>
+
+        <ComboBox fx:id="subcategoria"
+                  accessibleText="Subcategoria"
+                  minWidth="0"
+                  maxWidth="Infinity"/>
+
+        <ComboBox fx:id="marca"
+                  accessibleText="Marca"
+                  minWidth="0"
+                  maxWidth="Infinity"/>
+
+        <ComboBox fx:id="filtro"
+                  accessibleText="Estado"
+                  minWidth="0"
+                  maxWidth="Infinity"/>
+
+        <Button fx:id="atualizar"
+                text="Recarregar"
+                onAction="#recarregar"
+                maxWidth="Infinity"/>
+
+    </GridPane>
+
+    <!-- Tabela -->
 
     <TableView fx:id="tabela"
                VBox.vgrow="ALWAYS">
@@ -81,6 +210,8 @@
 
     </TableView>
 
+    <!-- Rodapé -->
+
     <HBox alignment="CENTER_LEFT" spacing="12">
 
         <VBox spacing="4"
@@ -99,6 +230,11 @@
 
         <Label fx:id="total"
                styleClass="contador"/>
+
+        <Button fx:id="recuperar"
+                text="Marcar como recuperado"
+                styleClass="principal"
+                onAction="#recuperar"/>
 
         <Button fx:id="editar"
                 text="Editar"

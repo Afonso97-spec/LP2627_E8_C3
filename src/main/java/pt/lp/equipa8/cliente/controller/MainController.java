@@ -12,8 +12,13 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
+
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+
+import javafx.scene.shape.SVGPath;
+
 import javafx.stage.Stage;
 
 import pt.lp.equipa8.cliente.service.ApiService;
@@ -35,30 +40,164 @@ public class MainController {
     @FXML
     private Label perfil;
 
+    @FXML
+    private VBox dadosConta;
+
+    @FXML
+    private Label emailPerfil;
+
+    @FXML
+    private Button novoRegisto;
+
+    @FXML
+    private Button encontrados;
+
+    @FXML
+    private Button categorias;
+
+    @FXML
+    private Button subcategorias;
+
+    @FXML
+    private Button marcas;
+
+    @FXML
+    private Label classificacao;
+
+    @FXML
+    private Label conta;
+
+    private RegistosController lista;
+
     private Button ativo;
 
     /**
-     * Inicializa o menu de acordo com o perfil autenticado.
+     * Abre a janela de novo registo.
+     */
+    @FXML
+    private void novo() {
+
+        if (ApiService.atual()
+                .perfil()
+                .administrador()) {
+
+            return;
+        }
+
+        if (ativo != registos) {
+
+            abrir(registos);
+        }
+
+        if (lista != null) {
+
+            lista.novo();
+        }
+    }
+
+    /**
+     * Inicializa o menu de acordo com
+     * o perfil autenticado.
      */
     @FXML
     private void initialize() {
 
         var conta = ApiService.atual().perfil();
 
-        perfil.setText(
+        boolean admin = conta.administrador();
 
-                (conta.administrador()
-                        ? "Administrador "
-                        : "Utilizador ")
+        // Dados do administrador
 
-                + conta.codigo()
-        );
+        if (admin) {
 
-        for (Button botao : List.of(historico, pessoas)) {
+            perfil.setText(
+                    "Administrador " + conta.codigo()
+            );
 
-            botao.setVisible(conta.administrador());
+        } else {
 
-            botao.setManaged(conta.administrador());
+            // Dados reais do utilizador
+
+            String nome = conta.nome();
+
+            String email = conta.email();
+
+            if (nome == null || nome.isBlank()) {
+
+                nome = "Utilizador " + conta.codigo();
+            }
+
+            perfil.setText(nome);
+
+            perfil.setTooltip(
+                    new Tooltip(nome)
+            );
+
+            perfil.setStyle(
+                    "-fx-text-fill: white;"
+                    + "-fx-font-size: 15px;"
+                    + "-fx-font-weight: bold;"
+            );
+
+            boolean temEmail =
+                    email != null && !email.isBlank();
+
+            emailPerfil.setVisible(temEmail);
+
+            emailPerfil.setManaged(temEmail);
+
+            if (temEmail) {
+
+                emailPerfil.setText(email);
+
+                emailPerfil.setTooltip(
+                        new Tooltip(email)
+                );
+            }
+
+            dadosConta.setVisible(true);
+
+            dadosConta.setManaged(true);
+        }
+
+        // Opções exclusivas do administrador
+
+        for (var item : List.of(
+
+                historico,
+                pessoas,
+                classificacao,
+                categorias,
+                subcategorias,
+                marcas,
+                this.conta)) {
+
+            item.setVisible(admin);
+
+            item.setManaged(admin);
+        }
+
+        // Opções exclusivas do utilizador
+
+        for (var item : List.of(
+                novoRegisto,
+                encontrados)) {
+
+            item.setVisible(!admin);
+
+            item.setManaged(!admin);
+        }
+
+        if (!admin) {
+
+            registos.setText("O meu histórico");
+
+            ((SVGPath) registos.getGraphic())
+                    .setContent(
+
+                            ((SVGPath) historico.getGraphic())
+                                    .getContent()
+                    );
         }
 
         abrir(registos);
@@ -66,7 +205,6 @@ public class MainController {
 
     /**
      * Identifica a opção selecionada no menu.
-     * @param evento evento do botão
      */
     @FXML
     private void navegar(ActionEvent evento) {
@@ -76,7 +214,6 @@ public class MainController {
 
     /**
      * Abre a página correspondente ao botão.
-     * @param botao botão selecionado
      */
     private void abrir(Button botao) {
 
@@ -85,6 +222,13 @@ public class MainController {
         URL recurso = getClass().getResource(caminho);
 
         Parent pagina;
+
+        if (!botao.isVisible()) {
+
+            return;
+        }
+
+        lista = null;
 
         if ((botao == historico || botao == pessoas)
 
@@ -98,16 +242,40 @@ public class MainController {
         if (recurso == null) {
 
             pagina = mensagem(
+
                     botao.getText(),
-                    "Este ecrã ainda não está disponível. Falta "
-                    + caminho
+
+                    "Este ecrã ainda não está disponível. "
+                    + "Falta " + caminho
             );
 
         } else {
 
             try {
 
-                pagina = FXMLLoader.load(recurso);
+                FXMLLoader loader =
+                        new FXMLLoader(recurso);
+
+                if (botao == registos
+                        || botao == encontrados) {
+
+                    var controller =
+                            new RegistosController(
+                                    botao == encontrados
+                            );
+
+                    loader.setControllerFactory(
+                            tipo -> controller
+                    );
+
+                    pagina = loader.load();
+
+                    lista = controller;
+
+                } else {
+
+                    pagina = loader.load();
+                }
 
             } catch (IOException | RuntimeException erro) {
 
@@ -178,9 +346,6 @@ public class MainController {
 
     /**
      * Apresenta uma mensagem na área central.
-     * @param nome nome da página
-     * @param aviso informação apresentada
-     * @return painel da mensagem
      */
     private VBox mensagem(
             String nome,

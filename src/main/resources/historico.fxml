@@ -1,65 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-
-<VBox xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="pt.lp.equipa8.cliente.controller.HistoricoController"
-      fx:id="painel"
-      stylesheets="@registos.css"
-      styleClass="registos"
-      spacing="18">
-
-    <HBox alignment="CENTER_LEFT" spacing="12">
-        <VBox spacing="4">
-            <Label text="OCORRÊNCIAS"
-                   styleClass="seccao"/>
-            <Label text="Histórico de registos"
-                   styleClass="titulo"/>
-            <Label text="Consulta os registos por ordem cronológica."
-                   styleClass="descricao"/>
-        </VBox>
-
-        <Region HBox.hgrow="ALWAYS"/>
-
-        <Button text="Recarregar"
-                onAction="#recarregar"/>
+<?import javafx.scene.control.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:id="painel" spacing="14"
+      stylesheets="@registos.css" styleClass="registos"
+      fx:controller="pt.lp.equipa8.cliente.controller.HistoricoController">
+    <Label text="PERDIDOS E ACHADOS" styleClass="seccao"/>
+    <Label text="Histórico de registos" styleClass="titulo"/>
+    <HBox spacing="10">
+        <TextField fx:id="pesquisa" promptText="Pesquisar por ID, objeto, data ou estado" HBox.hgrow="ALWAYS"/>
+        <Button text="Recarregar" onAction="#carregar"/>
     </HBox>
-
-    <Label fx:id="mensagem"
-           styleClass="form-feedback"
-           wrapText="true"/>
-
-    <TableView fx:id="tabela"
-               VBox.vgrow="ALWAYS">
-        <columns>
-            <TableColumn fx:id="colunaId"
-                         text="ID"
-                         prefWidth="70"/>
-            <TableColumn fx:id="colunaTitulo"
-                         text="Objeto"
-                         prefWidth="230"/>
-            <TableColumn fx:id="colunaEstado"
-                         text="Estado"
-                         prefWidth="130"/>
-            <TableColumn fx:id="colunaLocal"
-                         text="Local"
-                         prefWidth="180"/>
-            <TableColumn fx:id="colunaData"
-                         text="Data"
-                         prefWidth="130"/>
-            <TableColumn fx:id="colunaHora"
-                         text="Hora"
-                         prefWidth="100"/>
-        </columns>
+    <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="Sem resultados"/></placeholder>
     </TableView>
-
-    <HBox alignment="CENTER_LEFT" spacing="12">
-        <Label fx:id="aviso"
-               styleClass="form-feedback"
-               wrapText="true"
-               HBox.hgrow="ALWAYS"/>
-        <Label fx:id="total"
-               styleClass="contador"/>
-    </HBox>
+    <Label fx:id="aviso" wrapText="true"/>
 </VBox>

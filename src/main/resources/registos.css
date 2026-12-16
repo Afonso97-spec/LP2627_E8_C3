@@ -1,3 +1,4 @@
+
 /* ==========================================
    ESTILO GERAL DA INTERFACE
    ========================================== */
@@ -354,3 +355,34 @@
     -fx-text-fill: #086151;
 
 }
+
+/* Resumo do histórico pessoal */
+.registos .indicador {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #dce5ed;
+    -fx-border-radius: 12;
+    -fx-padding: 12 16;
+}
+.registos .nomeResumo { -fx-text-fill: #526780; -fx-font-size: 13px; }
+.registos .valorResumo { -fx-font-size: 23px; -fx-font-weight: bold; }
+.registos .iconeResumo { -fx-background-radius: 19; -fx-background-color: #e8eff6; }
+.registos .iconeResumo SVGPath {
+    -fx-fill: transparent;
+    -fx-stroke: #244b6b;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+.registos .cardPerdidos .iconeResumo { -fx-background-color: #fff1d9; }
+.registos .cardPerdidos SVGPath { -fx-stroke: #af5706; }
+.registos .cardPerdidos .valorResumo { -fx-text-fill: #99500b; }
+.registos .cardRecuperados .iconeResumo { -fx-background-color: #def6e6; }
+.registos .cardRecuperados SVGPath { -fx-stroke: #167846; }
+.registos .cardRecuperados .valorResumo { -fx-text-fill: #167846; }
+.registos .table-cell .recuperado {
+    -fx-background-color: #dcf6e2;
+    -fx-text-fill: #126337;
+}
+
+
