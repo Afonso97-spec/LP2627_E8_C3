@@ -14,6 +14,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
 import javafx.stage.Stage;
+import javafx.stage.Screen;
 
 import pt.lp.equipa8.cliente.dto.OpcaoRegisto;
 import pt.lp.equipa8.cliente.dto.RegistoDTO;
@@ -51,6 +52,9 @@ public class FormularioRegistoController {
 
     @FXML private Button guardar;
 
+    private static final OpcaoRegisto SEM_MARCA =
+            new OpcaoRegisto(0L, "Sem Marca");
+
     private RegistoService service;
 
     private RegistoDTO original;
@@ -61,6 +65,64 @@ public class FormularioRegistoController {
             List<OpcaoRegisto> categorias,
             List<OpcaoRegisto> marcas
     ) {
+    }
+
+    /**
+     * Configura a apresentação das marcas na ComboBox.
+     * Permite selecionar Sem Marca e deixar o campo em branco.
+     */
+    @FXML
+    private void initialize() {
+
+        // Configura as opções apresentadas na lista
+        marca.setCellFactory(lista ->
+
+                new ListCell<OpcaoRegisto>() {
+
+                    @Override
+                    protected void updateItem(
+                            OpcaoRegisto item,
+                            boolean vazio) {
+
+                        super.updateItem(item, vazio);
+
+                        setText(
+
+                                vazio || item == null
+
+                                ? null
+
+                                : item.nome()
+                        );
+                    }
+                }
+        );
+
+        // Deixa o campo em branco quando é selecionada Sem Marca
+        marca.setButtonCell(
+
+                new ListCell<OpcaoRegisto>() {
+
+                    @Override
+                    protected void updateItem(
+                            OpcaoRegisto item,
+                            boolean vazio) {
+
+                        super.updateItem(item, vazio);
+
+                        setText(
+
+                                vazio
+                                || item == null
+                                || item == SEM_MARCA
+
+                                ? null
+
+                                : item.nome()
+                        );
+                    }
+                }
+        );
     }
 
     /**
@@ -82,6 +144,55 @@ public class FormularioRegistoController {
 
         sucesso = aoGuardar;
 
+        // Obtém a janela principal
+        var principal = janela.getOwner();
+
+        // Identifica o monitor onde está a aplicação
+        var ecra = Screen.getScreensForRectangle(
+
+                principal.getX() + principal.getWidth() / 2,
+
+                principal.getY() + principal.getHeight() / 2,
+
+                1,
+
+                1
+        )
+        .stream()
+        .findFirst()
+        .orElse(Screen.getPrimary());
+
+        // Obtém a área disponível, excluindo a barra de tarefas
+        var area = ecra.getVisualBounds();
+
+        // Ajusta automaticamente o tamanho e centra a janela
+        janela.setOnShown(evento -> {
+
+            double largura = Math.min(
+                    janela.getWidth(),
+                    area.getWidth() - 24
+            );
+
+            double altura = Math.min(
+                    janela.getHeight(),
+                    area.getHeight() - 24
+            );
+
+            janela.setWidth(largura);
+
+            janela.setHeight(altura);
+
+            janela.setX(
+                    area.getMinX()
+                    + (area.getWidth() - largura) / 2
+            );
+
+            janela.setY(
+                    area.getMinY()
+                    + (area.getHeight() - altura) / 2
+            );
+        });
+
         janela.setOnCloseRequest(e -> {
 
             if (painel.isDisabled()) {
@@ -90,6 +201,7 @@ public class FormularioRegistoController {
             }
         });
 
+        // Obtém a conta autenticada
         var conta = ApiService.atual().perfil();
 
         estado.getItems().setAll(Estado.values());
@@ -104,6 +216,7 @@ public class FormularioRegistoController {
                         : Estado.PERDIDO
         );
 
+        // Configura as permissões do utilizador
         if (!conta.administrador()) {
 
             estado.setDisable(true);
@@ -119,6 +232,7 @@ public class FormularioRegistoController {
                 r == null ? LocalDate.now() : r.data()
         );
 
+        // Preenche os campos durante a edição
         if (r != null) {
 
             cabecalho.setText(
@@ -166,8 +280,14 @@ public class FormularioRegistoController {
                     categoria.getItems()
                             .setAll(listas.categorias());
 
-                    marca.getItems()
-                            .setAll(listas.marcas());
+                    // Adiciona Sem Marca como primeira opção
+                    marca.getItems().setAll(SEM_MARCA);
+
+                    // Adiciona as marcas existentes na API
+                    marca.getItems().addAll(listas.marcas());
+
+                    // Deixa a marca em branco inicialmente
+                    marca.setValue(SEM_MARCA);
 
                     if (listas.categorias().isEmpty()) {
 
@@ -176,6 +296,7 @@ public class FormularioRegistoController {
                         );
                     }
 
+                    // Recupera os dados originais do registo
                     if (r != null) {
 
                         selecionar(marca, r.marcaId());
@@ -264,15 +385,6 @@ public class FormularioRegistoController {
     }
 
     /**
-     * Remove a marca selecionada.
-     */
-    @FXML
-    private void limparMarca() {
-
-        marca.setValue(null);
-    }
-
-    /**
      * Fecha o formulário sem guardar.
      */
     @FXML
@@ -337,8 +449,12 @@ public class FormularioRegistoController {
 
                     subcategoria.getValue().id(),
 
+                    // Envia null quando não existe marca associada
                     marca.getValue() == null
+                            || marca.getValue() == SEM_MARCA
+
                             ? null
+
                             : marca.getValue().id(),
 
                     local.getText() == null

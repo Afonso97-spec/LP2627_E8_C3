@@ -7,25 +7,32 @@
             fx:controller="pt.lp.equipa8.cliente.controller.FormularioRegistoController"
             stylesheets="@registos.css"
             fitToWidth="true"
-            prefWidth="700"
-            prefHeight="735"
+            prefWidth="660"
+            prefHeight="590"
             styleClass="ficha-registo">
 
     <VBox fx:id="painel"
           styleClass="registos"
-          spacing="10">
+          spacing="8"
+          style="-fx-padding: 16 24;">
 
-        <Label text="PERDIDOS E ACHADOS"
-               styleClass="seccao"/>
+        <!-- Cabeçalho -->
 
-        <Label fx:id="cabecalho"
-               text="Novo registo"
-               styleClass="titulo"/>
+        <HBox alignment="CENTER_LEFT" spacing="12">
 
-        <Label text="Os campos com * são obrigatórios."
-               styleClass="contador"/>
+            <Label fx:id="cabecalho"
+                   text="Novo registo"
+                   styleClass="titulo"
+                   style="-fx-font-size: 24px;"/>
 
-        <GridPane hgap="16" vgap="12">
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Label text="* Campos obrigatórios"
+                   styleClass="contador"/>
+
+        </HBox>
+
+        <GridPane hgap="14" vgap="8">
 
             <columnConstraints>
 
@@ -35,46 +42,47 @@
 
             </columnConstraints>
 
-            <!-- Estado -->
+            <!-- Estado, utilizador e título -->
 
-            <VBox spacing="4">
+            <HBox spacing="14"
+                  GridPane.columnSpan="2">
 
-                <Label text="Estado *"/>
+                <VBox spacing="4"
+                      prefWidth="176">
 
-                <ComboBox fx:id="estado"
-                          maxWidth="Infinity"/>
+                    <Label text="Estado *"/>
 
-            </VBox>
+                    <ComboBox fx:id="estado"
+                              maxWidth="Infinity"/>
 
-            <!-- Utilizador -->
+                </VBox>
 
-            <VBox spacing="4"
-                  GridPane.rowIndex="1">
+                <VBox spacing="4"
+                      prefWidth="144">
 
-                <Label text="ID de utilizador *"/>
+                    <Label text="ID de utilizador *"/>
 
-                <TextField fx:id="utilizador"
-                           promptText="ID associado ao registo"/>
+                    <TextField fx:id="utilizador"
+                               promptText="ID"/>
 
-            </VBox>
+                </VBox>
 
-            <!-- Título -->
+                <VBox spacing="4"
+                      HBox.hgrow="ALWAYS">
 
-            <VBox spacing="4"
-                  GridPane.rowIndex="1"
-                  GridPane.columnIndex="1">
+                    <Label text="Título *"/>
 
-                <Label text="Título *"/>
+                    <TextField fx:id="titulo"
+                               promptText="Ex. Mochila azul"/>
 
-                <TextField fx:id="titulo"
-                           promptText="Ex. Mochila azul"/>
+                </VBox>
 
-            </VBox>
+            </HBox>
 
             <!-- Descrição -->
 
             <VBox spacing="4"
-                  GridPane.rowIndex="2"
+                  GridPane.rowIndex="1"
                   GridPane.columnSpan="2">
 
                 <Label text="Descrição *"/>
@@ -88,7 +96,7 @@
             <!-- Categoria -->
 
             <VBox spacing="4"
-                  GridPane.rowIndex="3">
+                  GridPane.rowIndex="2">
 
                 <Label text="Categoria *"/>
 
@@ -101,7 +109,7 @@
             <!-- Subcategoria -->
 
             <VBox spacing="4"
-                  GridPane.rowIndex="3"
+                  GridPane.rowIndex="2"
                   GridPane.columnIndex="1">
 
                 <Label text="Subcategoria *"/>
@@ -115,12 +123,11 @@
             <!-- Marca -->
 
             <VBox spacing="4"
-                  GridPane.rowIndex="4">
+                  GridPane.rowIndex="3">
 
                 <Label text="Marca"/>
 
                 <ComboBox fx:id="marca"
-                          promptText="Sem Marca"
                           maxWidth="Infinity"/>
 
             </VBox>
@@ -128,7 +135,7 @@
             <!-- Local -->
 
             <VBox spacing="4"
-                  GridPane.rowIndex="4"
+                  GridPane.rowIndex="3"
                   GridPane.columnIndex="1">
 
                 <Label text="Local"/>
@@ -140,7 +147,7 @@
             <!-- Data -->
 
             <VBox spacing="4"
-                  GridPane.rowIndex="5">
+                  GridPane.rowIndex="4">
 
                 <Label text="Data *"/>
 
@@ -153,7 +160,7 @@
             <!-- Hora -->
 
             <VBox spacing="4"
-                  GridPane.rowIndex="5"
+                  GridPane.rowIndex="4"
                   GridPane.columnIndex="1">
 
                 <Label text="Hora"/>
