@@ -34,36 +34,33 @@ public class ApiService {
     }
 
     private final HttpClient CLIENTE = HttpClient.newBuilder()
-            .cookieHandler(new CookieManager())
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
+            							.cookieHandler(new CookieManager())
+            							.connectTimeout(Duration.ofSeconds(5))
+            							.build();
 
     private final ObjectMapper json = new ObjectMapper()
-            .registerModule(new JavaTimeModule())
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+            							.registerModule(new JavaTimeModule())
+            							.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+            							.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
-    private final String base = System.getProperty(
-            "perdidos.api",
-            "http://localhost:8080/api"
-    ).replaceAll("/+$", "");
+    private final String base = System.getProperty("perdidos.api","http://localhost:8080/api").replaceAll("/+$", "");
 
     /**
      * Obtém a sessão atual.
      * @return serviço da conta autenticada
      */
+    
     public static ApiService atual() {
 
-        return Objects.requireNonNull(
-                atual,
-                "Inicia sessão primeiro."
-        );
+        return Objects.requireNonNull(atual,"Inicia sessão primeiro.");
+        
     }
 
     /**
      * Consulta o perfil autenticado.
      * @return perfil da conta
      */
+    
     public SessaoDTO perfil() {
 
         return perfil;
@@ -72,11 +69,11 @@ public class ApiService {
     /**
      * Atualiza automaticamente o token CSRF.
      */
+    
     private void renovarToken() {
 
-        csrf = get("/csrf", JsonNode.class)
-                .get("token")
-                .asText();
+        csrf = get("/csrf", JsonNode.class).get("token").asText();
+        
     }
 
     /**
@@ -85,37 +82,26 @@ public class ApiService {
      * @param senha palavra-passe
      * @return sessão iniciada
      */
-    public static SessaoDTO entrar(
-            String login,
-            String senha) {
+    
+    public static SessaoDTO entrar(String login,String senha) {
 
         ApiService api = new ApiService();
 
         api.renovarToken();
 
-        String form = "username="
-                + URLEncoder.encode(
-                        login.strip(),
-                        StandardCharsets.UTF_8)
-
-                + "&password="
-
-                + URLEncoder.encode(
-                        senha,
-                        StandardCharsets.UTF_8);
+        String form = "username="+ URLEncoder.encode(login.strip(),StandardCharsets.UTF_8)
+                		+ "&password="+ URLEncoder.encode(senha,StandardCharsets.UTF_8);
 
         api.post("/login", form, Void.class);
 
         api.renovarToken();
 
-        api.perfil = api.get(
-                "/sessao",
-                SessaoDTO.class
-        );
+        api.perfil = api.get("/sessao",SessaoDTO.class);
 
         atual = api;
 
         return api.perfil;
+        
     }
 
     /**
@@ -124,29 +110,21 @@ public class ApiService {
      * @param email email do utilizador
      * @param senha palavra-passe
      */
-    public static void registar(
-            String nome,
-            String email,
-            String senha) {
+    
+    public static void registar(String nome,String email,String senha) {
 
         ApiService api = new ApiService();
 
         api.renovarToken();
 
-        api.post(
-                "/utilizadores",
-                new CriarUtilizadorRequest(
-                        nome,
-                        email,
-                        senha
-                ),
-                Void.class
-        );
+        api.post("/utilizadores",new CriarUtilizadorRequest(nome,email,senha),Void.class);
+        
     }
 
     /**
      * Termina a sessão atual.
      */
+    
     public void sair() {
 
         try {
@@ -168,14 +146,11 @@ public class ApiService {
      * @param tipo tipo de resposta
      * @return objeto recebido
      */
+    
     public <T> T get(String rota, Class<T> tipo) {
 
-        return enviar(
-                "GET",
-                rota,
-                null,
-                json.constructType(tipo)
-        );
+        return enviar("GET",rota,null,json.constructType(tipo));
+        
     }
 
     /**
@@ -184,20 +159,11 @@ public class ApiService {
      * @param tipo tipo dos elementos
      * @return lista recebida
      */
-    public <T> List<T> listar(
-            String rota,
-            Class<T> tipo) {
+    
+    public <T> List<T> listar(String rota,Class<T> tipo) {
 
-        return enviar(
-                "GET",
-                rota,
-                null,
-                json.getTypeFactory()
-                        .constructCollectionType(
-                                List.class,
-                                tipo
-                        )
-        );
+        return enviar("GET",rota,null,json.getTypeFactory().constructCollectionType(List.class,tipo));
+        
     }
 
     /**
@@ -207,17 +173,10 @@ public class ApiService {
      * @param tipo tipo de resposta
      * @return resposta da API
      */
-    public <T> T post(
-            String rota,
-            Object dados,
-            Class<T> tipo) {
+    public <T> T post(String rota,Object dados,Class<T> tipo) {
 
-        return enviar(
-                "POST",
-                rota,
-                dados,
-                json.constructType(tipo)
-        );
+        return enviar("POST",rota,dados,json.constructType(tipo));
+        
     }
 
     /**
@@ -227,31 +186,22 @@ public class ApiService {
      * @param tipo tipo de resposta
      * @return resposta da API
      */
-    public <T> T put(
-            String rota,
-            Object dados,
-            Class<T> tipo) {
+    
+    public <T> T put(String rota,Object dados,Class<T> tipo) {
 
-        return enviar(
-                "PUT",
-                rota,
-                dados,
-                json.constructType(tipo)
-        );
+        return enviar("PUT",rota,dados,json.constructType(tipo));
+        
     }
 
     /**
      * Realiza um pedido DELETE.
      * @param rota endereço do recurso
      */
+    
     public void delete(String rota) {
 
-        enviar(
-                "DELETE",
-                rota,
-                null,
-                json.constructType(Void.class)
-        );
+        enviar("DELETE",rota,null,json.constructType(Void.class));
+        
     }
 
     /**
@@ -262,27 +212,16 @@ public class ApiService {
      * @param tipo tipo da resposta
      * @return resposta convertida
      */
-    private <T> T enviar(
-            String metodo,
-            String rota,
-            Object dados,
-            JavaType tipo) {
+    
+    private <T> T enviar(String metodo,String rota,Object dados,JavaType tipo) {
 
         try {
 
-            HttpRequest.Builder pedido =
-                    HttpRequest.newBuilder(
+            HttpRequest.Builder pedido =HttpRequest.newBuilder(URI.create(base + "/"+ rota.replaceFirst("^/+", "")))
+                    					.timeout(Duration.ofSeconds(15))
+                    					.header("Accept", "application/json");
 
-                            URI.create(
-                                    base + "/"
-                                    + rota.replaceFirst("^/+", "")
-                            )
-                    )
-                    .timeout(Duration.ofSeconds(15))
-                    .header("Accept", "application/json");
-
-            HttpRequest.BodyPublisher corpo =
-                    HttpRequest.BodyPublishers.noBody();
+            HttpRequest.BodyPublisher corpo = HttpRequest.BodyPublishers.noBody();
 
             if (!metodo.equals("GET")) {
 
@@ -291,40 +230,26 @@ public class ApiService {
 
             if (rota.equals("/login")) {
 
-                pedido.header(
-                        "Content-Type",
-                        "application/x-www-form-urlencoded"
-                );
+                pedido.header("Content-Type","application/x-www-form-urlencoded");
 
-                corpo = HttpRequest.BodyPublishers
-                        .ofString((String) dados);
+                corpo = HttpRequest.BodyPublishers.ofString((String) dados);
 
             } else if (dados != null) {
 
-                pedido.header(
-                        "Content-Type",
-                        "application/json"
-                );
+                pedido.header("Content-Type","application/json");
 
-                corpo = HttpRequest.BodyPublishers
-                        .ofString(json.writeValueAsString(dados));
+                corpo = HttpRequest.BodyPublishers.ofString(json.writeValueAsString(dados));
+                
             }
 
-            HttpResponse<String> resposta = CLIENTE.send(
-
-                    pedido.method(metodo, corpo).build(),
-
-                    HttpResponse.BodyHandlers.ofString()
-            );
+            HttpResponse<String> resposta = CLIENTE.send(pedido.method(metodo, corpo).build(),HttpResponse.BodyHandlers.ofString());
 
             int codigo = resposta.statusCode();
 
             if (codigo < 200 || codigo >= 300) {
 
-                throw new IllegalStateException(
-                        "HTTP " + codigo + " - "
-                        + erro(codigo, resposta.body())
-                );
+                throw new IllegalStateException("HTTP " + codigo + " - "+ erro(codigo, resposta.body()));
+                
             }
 
             if (tipo.hasRawClass(Void.class)) {
@@ -332,42 +257,30 @@ public class ApiService {
                 return null;
             }
 
-            T resultado = json.readValue(
-                    resposta.body(),
-                    tipo
-            );
+            T resultado = json.readValue(resposta.body(),tipo);
 
             if (resultado == null) {
 
-                throw new IllegalStateException(
-                        "A API devolveu uma resposta vazia."
-                );
+                throw new IllegalStateException("A API devolveu uma resposta vazia.");
+                
             }
 
             return resultado;
 
         } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
 
-            throw new IllegalStateException(
-                    "JSON incompatível com o formato esperado.",
-                    e
-            );
+            throw new IllegalStateException("JSON incompatível com o formato esperado.",e);
 
         } catch (IOException e) {
 
-            throw new IllegalStateException(
-                    "Erro de ligação à API. Verifica o Spring Boot.",
-                    e
-            );
+            throw new IllegalStateException("Erro de ligação à API. Verifica o Spring Boot.",e);
 
         } catch (InterruptedException e) {
 
             Thread.currentThread().interrupt();
 
-            throw new IllegalStateException(
-                    "Pedido interrompido.",
-                    e
-            );
+            throw new IllegalStateException("Pedido interrompido.",e);
+            
         }
     }
 
@@ -377,6 +290,7 @@ public class ApiService {
      * @param corpo conteúdo da resposta
      * @return mensagem de erro
      */
+    
     private String erro(int codigo, String corpo) {
 
         try {
@@ -385,14 +299,14 @@ public class ApiService {
 
             if (no != null) {
 
-                for (String campo :
-                        List.of("detail", "message")) {
+                for (String campo :List.of("detail", "message")) {
 
                     String texto = no.path(campo).asText("");
 
                     if (!texto.isBlank()) {
 
                         return texto;
+                        
                     }
                 }
             }

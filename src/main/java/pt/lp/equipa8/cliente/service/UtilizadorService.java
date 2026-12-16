@@ -12,50 +12,35 @@ public class UtilizadorService {
      * Cria uma conta de utilizador.
      * @param dto dados do utilizador
      */
-    public void criarUtilizador(
-            CriarUtilizadorRequest dto) {
+    public void criarUtilizador(CriarUtilizadorRequest dto) {
 
-        if (dto.nome().isBlank()
+        if (dto.nome().isBlank() || !dto.email().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
 
-                || !dto.email().matches(
-                        "[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
-
-            throw new IllegalArgumentException(
-                    "Indica o nome e um email válido."
-            );
+            throw new IllegalArgumentException("Indica o nome e um email válido.");
+            
         }
 
         String senha = dto.password();
 
-        if (senha.isBlank()
+        if (senha.isBlank() || senha.length() < 12 || senha.getBytes(StandardCharsets.UTF_8).length > 72) {
 
-                || senha.length() < 12
-
-                || senha.getBytes(
-                        StandardCharsets.UTF_8).length > 72) {
-
-            throw new IllegalArgumentException(
-                    "Usa pelo menos 12 caracteres e até 72 bytes."
-            );
+            throw new IllegalArgumentException("Usa pelo menos 12 caracteres e até 72 bytes.");
+            
         }
 
-        ApiService.registar(
-                dto.nome().strip(),
-                dto.email().strip(),
-                senha
-        );
+        ApiService.registar(dto.nome().strip(),dto.email().strip(),senha);
+        
     }
 
     /**
      * Lista os utilizadores existentes.
      * @return lista de utilizadores
      */
+    
     public List<UtilizadorDTO> listarUtilizadores() {
 
-        return ApiService.atual().listar(
-                "/utilizadores",
-                UtilizadorDTO.class
-        );
+        return ApiService.atual().listar("/utilizadores",UtilizadorDTO.class);
+        
     }
 
     /**
@@ -63,11 +48,10 @@ public class UtilizadorService {
      * @param codigo código do utilizador
      * @return utilizador encontrado
      */
+    
     public UtilizadorDTO obterUtilizador(long codigo) {
 
-        return ApiService.atual().get(
-                "/utilizadores/" + codigo,
-                UtilizadorDTO.class
-        );
+        return ApiService.atual().get("/utilizadores/" + codigo,UtilizadorDTO.class);
+        
     }
 }
