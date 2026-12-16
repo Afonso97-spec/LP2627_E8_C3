@@ -1,70 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
 
 <VBox xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="pt.lp.equipa8.cliente.controller.UtilizadoresController"
+
       fx:id="painel"
+
+      fx:controller="pt.lp.equipa8.cliente.controller.UtilizadoresController"
+
       stylesheets="@registos.css"
+
       styleClass="registos"
-      prefWidth="970"
-      prefHeight="690"
-      spacing="18">
 
-    <HBox alignment="CENTER_LEFT" spacing="10">
-        <VBox spacing="4">
-            <Label text="PERDIDOS E ACHADOS"
-                   styleClass="seccao"/>
-            <Label text="Criar conta"
-                   styleClass="titulo"/>
-        </VBox>
+      spacing="14">
 
-        <Region HBox.hgrow="ALWAYS"/>
+    <Label text="PERDIDOS E ACHADOS"
+           styleClass="seccao"/>
 
-        <Button fx:id="criarButton"
-                text="Criar conta"
-                onAction="#criarConta"
-                styleClass="principal"/>
+    <Label text="Utilizadores"
+           styleClass="titulo"/>
+
+    <HBox spacing="10">
+
+        <TextField fx:id="pesquisa"
+                   promptText="Pesquisar por código, nome ou email"
+                   HBox.hgrow="ALWAYS"/>
+
+        <Button text="Recarregar"
+                onAction="#carregar"/>
+
     </HBox>
 
-    <Label text="Cria uma conta para registar e pesquisar objetos perdidos com a tua identificação."
-           styleClass="contador"
-           wrapText="true"/>
+    <TableView fx:id="tabela"
+               VBox.vgrow="ALWAYS">
 
-    <GridPane hgap="16" vgap="14">
-        <columnConstraints>
-            <ColumnConstraints minWidth="140"/>
-            <ColumnConstraints hgrow="ALWAYS"/>
-        </columnConstraints>
+        <placeholder>
 
-        <Label text="Nome"
-               GridPane.rowIndex="0"
-               GridPane.columnIndex="0"/>
-        <TextField fx:id="nomeField"
-                   promptText="Ex.: Ana Martins"
-                   GridPane.rowIndex="0"
-                   GridPane.columnIndex="1"/>
+            <Label text="Sem resultados"/>
 
-        <Label text="Email"
-               GridPane.rowIndex="1"
-               GridPane.columnIndex="0"/>
-        <TextField fx:id="emailField"
-                   promptText="ana@example.com"
-                   GridPane.rowIndex="1"
-                   GridPane.columnIndex="1"/>
+        </placeholder>
 
-        <Label text="Palavra-passe"
-               GridPane.rowIndex="2"
-               GridPane.columnIndex="0"/>
-        <PasswordField fx:id="passwordField"
-                       promptText="Introduz a palavra-passe"
-                       GridPane.rowIndex="2"
-                       GridPane.columnIndex="1"/>
-    </GridPane>
+    </TableView>
 
     <Label fx:id="aviso"
-           styleClass="contador"
            wrapText="true"/>
 
 </VBox>

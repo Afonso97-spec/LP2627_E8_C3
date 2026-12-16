@@ -5,8 +5,11 @@ public record SubCategoriaDTO(
         String nome,
         Long categoriaId
 ) {
+
     @Override
     public String toString() {
+
         return nome;
     }
 }
+//teste

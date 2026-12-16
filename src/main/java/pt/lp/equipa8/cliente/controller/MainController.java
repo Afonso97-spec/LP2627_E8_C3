@@ -2,20 +2,22 @@ package pt.lp.equipa8.cliente.controller;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 
 import javafx.event.ActionEvent;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
-/**
- * Controla o menu principal e a navegação
- * entre os diferentes ecrãs da aplicação.
- */
+import pt.lp.equipa8.cliente.service.ApiService;
+
 public class MainController {
 
     @FXML
@@ -24,35 +26,56 @@ public class MainController {
     @FXML
     private Button registos;
 
+    @FXML
+    private Button historico;
+
+    @FXML
+    private Button pessoas;
+
+    @FXML
+    private Label perfil;
+
     private Button ativo;
 
     /**
-     * Inicializa o menu principal e apresenta
-     * a página dos registos.
+     * Inicializa o menu de acordo com o perfil autenticado.
      */
     @FXML
     private void initialize() {
 
-        abrir(registos);
+        var conta = ApiService.atual().perfil();
 
+        perfil.setText(
+
+                (conta.administrador()
+                        ? "Administrador "
+                        : "Utilizador ")
+
+                + conta.codigo()
+        );
+
+        for (Button botao : List.of(historico, pessoas)) {
+
+            botao.setVisible(conta.administrador());
+
+            botao.setManaged(conta.administrador());
+        }
+
+        abrir(registos);
     }
 
     /**
-     * Identifica o botão selecionado pelo utilizador.
-     *
-     * @param evento ação realizada pelo utilizador
+     * Identifica a opção selecionada no menu.
+     * @param evento evento do botão
      */
     @FXML
     private void navegar(ActionEvent evento) {
 
         abrir((Button) evento.getSource());
-
     }
 
     /**
-     * Carrega o ficheiro FXML correspondente
-     * ao botão selecionado.
-     *
+     * Abre a página correspondente ao botão.
      * @param botao botão selecionado
      */
     private void abrir(Button botao) {
@@ -63,17 +86,21 @@ public class MainController {
 
         Parent pagina;
 
-        // Verifica se o ficheiro FXML existe
+        if ((botao == historico || botao == pessoas)
+
+                && !ApiService.atual()
+                        .perfil()
+                        .administrador()) {
+
+            return;
+        }
 
         if (recurso == null) {
 
             pagina = mensagem(
-
                     botao.getText(),
-
                     "Este ecrã ainda não está disponível. Falta "
                     + caminho
-
             );
 
         } else {
@@ -90,47 +117,74 @@ public class MainController {
 
                         botao.getText(),
 
-                        "Erro ao abrir "
-                        + caminho
+                        "Erro ao abrir " + caminho
                         + ". Consulta a consola do Eclipse."
-
                 );
-
             }
-
         }
 
-        // Altera apenas o conteúdo central da aplicação
-
         raiz.setCenter(pagina);
-
-        // Remove o destaque do botão anterior
 
         if (ativo != null) {
 
             ativo.getStyleClass().remove("ativa");
-
         }
-
-        // Destaca o botão selecionado
 
         ativo = botao;
 
         ativo.getStyleClass().add("ativa");
 
         ativo.requestFocus();
-
     }
 
     /**
-     * Apresenta uma mensagem quando o ecrã
-     * ainda não está disponível.
-     *
-     * @param nome nome da página
-     * @param aviso mensagem apresentada
-     * @return painel com a mensagem
+     * Termina a sessão e regressa ao login.
      */
-    private VBox mensagem(String nome, String aviso) {
+    @FXML
+    private void sair() {
+
+        ApiService api = ApiService.atual();
+
+        Stage janela =
+                (Stage) raiz.getScene().getWindow();
+
+        Pedido.executar(
+
+                raiz,
+
+                perfil,
+
+                () -> {
+
+                    try {
+
+                        api.sair();
+
+                        return "";
+
+                    } catch (RuntimeException e) {
+
+                        return "Sessão local fechada. "
+                                + "Sem confirmação do servidor.";
+                    }
+                },
+
+                aviso -> LoginController.abrir(
+                        janela,
+                        aviso
+                )
+        );
+    }
+
+    /**
+     * Apresenta uma mensagem na área central.
+     * @param nome nome da página
+     * @param aviso informação apresentada
+     * @return painel da mensagem
+     */
+    private VBox mensagem(
+            String nome,
+            String aviso) {
 
         Label titulo = new Label(nome);
 
@@ -141,19 +195,13 @@ public class MainController {
         detalhe.setWrapText(true);
 
         VBox caixa = new VBox(
-
                 12,
-
                 titulo,
-
                 detalhe
-
         );
 
         caixa.getStyleClass().add("aviso-menu");
 
         return caixa;
-
     }
-
 }

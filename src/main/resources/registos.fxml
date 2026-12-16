@@ -12,8 +12,6 @@
       prefHeight="690"
       spacing="18">
 
-    <!-- Cabeçalho -->
-
     <HBox alignment="CENTER_LEFT" spacing="10">
 
         <VBox spacing="4">
@@ -21,7 +19,8 @@
             <Label text="PERDIDOS E ACHADOS"
                    styleClass="seccao"/>
 
-            <Label text="Registos de objetos"
+            <Label fx:id="tituloLista"
+                   text="Registos de objetos"
                    styleClass="titulo"/>
 
         </VBox>
@@ -33,8 +32,6 @@
                 styleClass="principal"/>
 
     </HBox>
-
-    <!-- Pesquisa e filtros -->
 
     <HBox spacing="10" alignment="CENTER_LEFT">
 
@@ -50,15 +47,11 @@
 
     </HBox>
 
-    <!-- Tabela dos registos -->
-
     <TableView fx:id="tabela"
                VBox.vgrow="ALWAYS">
 
         <columnResizePolicy>
-
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
-
         </columnResizePolicy>
 
         <columns>
@@ -87,8 +80,6 @@
         </columns>
 
     </TableView>
-
-    <!-- Rodapé da tabela -->
 
     <HBox alignment="CENTER_LEFT" spacing="12">
 

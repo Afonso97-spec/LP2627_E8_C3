@@ -1,5 +1,9 @@
 package pt.lp.equipa8.cliente.dto;
 
-public record HistoricoRegistosDTO() {
+import java.util.List;
 
+public record HistoricoRegistosDTO(
+        String mensagem,
+        List<RegistoDTO> registos
+) {
 }

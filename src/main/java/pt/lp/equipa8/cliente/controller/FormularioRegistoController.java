@@ -3,72 +3,53 @@ package pt.lp.equipa8.cliente.controller;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
 import javafx.fxml.FXML;
+
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+
 import javafx.stage.Stage;
 
 import pt.lp.equipa8.cliente.dto.OpcaoRegisto;
 import pt.lp.equipa8.cliente.dto.RegistoDTO;
 import pt.lp.equipa8.cliente.model.Estado;
+import pt.lp.equipa8.cliente.service.ApiService;
 import pt.lp.equipa8.cliente.service.RegistoService;
 
-/**
- * Controla o formulário de criação e edição dos registos.
- */
 public class FormularioRegistoController {
 
-    @FXML
-    private VBox painel;
+    @FXML private VBox painel;
 
-    @FXML
-    private VBox blocoAdmin;
+    @FXML private Label cabecalho;
 
-    @FXML
-    private Label cabecalho;
+    @FXML private Label aviso;
 
-    @FXML
-    private Label aviso;
+    @FXML private TextField utilizador;
 
-    @FXML
-    private TextField utilizador;
+    @FXML private TextField titulo;
 
-    @FXML
-    private TextField titulo;
+    @FXML private TextField local;
 
-    @FXML
-    private TextField local;
+    @FXML private TextField hora;
 
-    @FXML
-    private TextField hora;
+    @FXML private TextArea descricao;
 
-    @FXML
-    private TextField funcionario;
+    @FXML private DatePicker data;
 
-    @FXML
-    private TextArea descricao;
+    @FXML private ComboBox<OpcaoRegisto> categoria;
 
-    @FXML
-    private DatePicker data;
+    @FXML private ComboBox<OpcaoRegisto> subcategoria;
 
-    @FXML
-    private ComboBox<OpcaoRegisto> categoria;
+    @FXML private ComboBox<OpcaoRegisto> marca;
 
-    @FXML
-    private ComboBox<OpcaoRegisto> subcategoria;
+    @FXML private ComboBox<Estado> estado;
 
-    @FXML
-    private ComboBox<OpcaoRegisto> marca;
-
-    @FXML
-    private ComboBox<Estado> estado;
-
-    @FXML
-    private Button guardar;
+    @FXML private Button guardar;
 
     private RegistoService service;
 
@@ -76,29 +57,24 @@ public class FormularioRegistoController {
 
     private Consumer<RegistoDTO> sucesso;
 
-    /** Primeira opção da lista das marcas: o registo fica sem marca. */
-    private static final OpcaoRegisto SEM_MARCA = new OpcaoRegisto(0, "Sem marca");
-
     private record Listas(
-
             List<OpcaoRegisto> categorias,
-
             List<OpcaoRegisto> marcas
-
-    ) {}
+    ) {
+    }
 
     /**
-     * Prepara o formulário para criação ou edição.
-     *
-     * @param janela
-     * @param r
-     * @param servico
-     * @param aoGuardar
+     * Prepara o formulário de criação ou edição.
+     * @param janela janela do formulário
+     * @param r registo original
+     * @param servico serviço de registos
+     * @param aoGuardar ação realizada após guardar
      */
-    void preparar(Stage janela,
-                  RegistoDTO r,
-                  RegistoService servico,
-                  Consumer<RegistoDTO> aoGuardar) {
+    void preparar(
+            Stage janela,
+            RegistoDTO r,
+            RegistoService servico,
+            Consumer<RegistoDTO> aoGuardar) {
 
         original = r;
 
@@ -111,31 +87,33 @@ public class FormularioRegistoController {
             if (painel.isDisabled()) {
 
                 e.consume();
-
             }
-
         });
 
-        estado.getItems().setAll(
-                Estado.values()
-        );
+        var conta = ApiService.atual().perfil();
 
-        estado.valueProperty().addListener((o, a, b) -> {
-
-            boolean pedir = b == Estado.ENCONTRADO
-
-                    && (original == null
-                    || original.estado() != b);
-
-            blocoAdmin.setVisible(pedir);
-
-            funcionario.setDisable(!pedir);
-
-        });
+        estado.getItems().setAll(Estado.values());
 
         estado.setValue(
-                r == null ? Estado.PERDIDO : r.estado()
+
+                r != null
+                ? r.estado()
+
+                : conta.administrador()
+                        ? Estado.ENCONTRADO
+                        : Estado.PERDIDO
         );
+
+        if (!conta.administrador()) {
+
+            estado.setDisable(true);
+
+            utilizador.setText(
+                    Long.toString(conta.codigo())
+            );
+
+            utilizador.setEditable(false);
+        }
 
         data.setValue(
                 r == null ? LocalDate.now() : r.data()
@@ -145,10 +123,6 @@ public class FormularioRegistoController {
 
             cabecalho.setText(
                     "Editar registo #" + r.id()
-            );
-
-            utilizador.setPromptText(
-                    "Confirma o teu ID"
             );
 
             titulo.setText(r.titulo());
@@ -164,9 +138,7 @@ public class FormularioRegistoController {
                     ? ""
 
                     : r.hora().toString()
-
             );
-
         }
 
         guardar.setDisable(true);
@@ -174,7 +146,6 @@ public class FormularioRegistoController {
         categoria.valueProperty().addListener(
 
                 (o, a, b) -> carregarSubcategorias(b)
-
         );
 
         Pedido.executar(
@@ -188,7 +159,6 @@ public class FormularioRegistoController {
                         service.categorias(),
 
                         service.marcas()
-
                 ),
 
                 listas -> {
@@ -196,20 +166,14 @@ public class FormularioRegistoController {
                     categoria.getItems()
                             .setAll(listas.categorias());
 
-                    // "Sem marca" fica em primeiro lugar e é a opção por defeito
-
-                    marca.getItems().setAll(SEM_MARCA);
-
-                    marca.getItems().addAll(listas.marcas());
-
-                    marca.setValue(SEM_MARCA);
+                    marca.getItems()
+                            .setAll(listas.marcas());
 
                     if (listas.categorias().isEmpty()) {
 
                         aviso.setText(
-                                "Cria uma categoria antes de registar o objeto."
+                                "Ainda não existem categorias."
                         );
-
                     }
 
                     if (r != null) {
@@ -220,23 +184,19 @@ public class FormularioRegistoController {
                                 categoria,
                                 r.categoriaId()
                         );
-
                     }
-
                 }
-
         );
-
     }
 
     /**
-     * Seleciona uma opção através do seu ID.
-     *
-     * @param caixa
-     * @param id
+     * Seleciona uma opção através do seu identificador.
+     * @param caixa ComboBox a preencher
+     * @param id identificador da opção
      */
-    private void selecionar(ComboBox<OpcaoRegisto> caixa,
-                            Long id) {
+    private void selecionar(
+            ComboBox<OpcaoRegisto> caixa,
+            Long id) {
 
         caixa.getItems()
 
@@ -247,13 +207,11 @@ public class FormularioRegistoController {
                 .findFirst()
 
                 .ifPresent(caixa::setValue);
-
     }
 
     /**
      * Carrega as subcategorias da categoria selecionada.
-     *
-     * @param cat
+     * @param cat categoria selecionada
      */
     private void carregarSubcategorias(OpcaoRegisto cat) {
 
@@ -266,7 +224,6 @@ public class FormularioRegistoController {
         if (cat == null) {
 
             return;
-
         }
 
         Pedido.executar(
@@ -289,13 +246,9 @@ public class FormularioRegistoController {
                             )) {
 
                         selecionar(
-
                                 subcategoria,
-
                                 original.subcategoriaId()
-
                         );
-
                     }
 
                     guardar.setDisable(lista.isEmpty());
@@ -305,28 +258,31 @@ public class FormularioRegistoController {
                         aviso.setText(
                                 "Esta categoria ainda não tem subcategorias."
                         );
-
                     }
-
                 }
-
         );
-
     }
 
     /**
-     * Fecha o formulário sem guardar alterações.
+     * Remove a marca selecionada.
+     */
+    @FXML
+    private void limparMarca() {
+
+        marca.setValue(null);
+    }
+
+    /**
+     * Fecha o formulário sem guardar.
      */
     @FXML
     private void cancelar() {
 
         painel.getScene().getWindow().hide();
-
     }
 
     /**
-     * US01, US05 e US08 - Valida e guarda
-     * os dados de um registo.
+     * Guarda um novo registo ou atualiza um existente.
      */
     @FXML
     private void guardar() {
@@ -338,7 +294,6 @@ public class FormularioRegistoController {
                     utilizador.getText(),
 
                     "O ID de utilizador"
-
             );
 
             if (titulo.getText().isBlank()
@@ -356,20 +311,7 @@ public class FormularioRegistoController {
                 throw new IllegalArgumentException(
                         "Preenche todos os campos assinalados com *."
                 );
-
             }
-
-            Long admin = blocoAdmin.isVisible()
-
-                    ? Pedido.codigo(
-
-                            funcionario.getText(),
-
-                            "O código de funcionário"
-
-                    )
-
-                    : null;
 
             LocalTime tempo = hora.getText().isBlank()
 
@@ -395,7 +337,7 @@ public class FormularioRegistoController {
 
                     subcategoria.getValue().id(),
 
-                    marca.getValue() == null || marca.getValue() == SEM_MARCA
+                    marca.getValue() == null
                             ? null
                             : marca.getValue().id(),
 
@@ -408,7 +350,6 @@ public class FormularioRegistoController {
                     tempo,
 
                     estado.getValue()
-
             );
 
             Pedido.executar(
@@ -419,30 +360,25 @@ public class FormularioRegistoController {
 
                     () -> original == null
 
-                            ? service.criarRegisto(dto, admin)
+                            ? service.criarRegisto(dto)
 
                             : service.atualizarRegisto(
                                     original,
-                                    dto,
-                                    admin
+                                    dto
                             ),
 
                     sucesso
-
             );
 
         } catch (DateTimeException e) {
 
             aviso.setText(
-                    "Hora inválida. Usa HH:mm ou HH:mm:ss, por exemplo 09:30."
+                    "Hora inválida. Usa HH:mm ou HH:mm:ss."
             );
 
         } catch (IllegalArgumentException e) {
 
             aviso.setText(e.getMessage());
-
         }
-
     }
-
 }

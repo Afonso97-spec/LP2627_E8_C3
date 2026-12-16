@@ -1,54 +1,28 @@
 package pt.lp.equipa8.cliente;
 
-import java.io.IOException;
-
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/**
- * Classe principal da aplicação JavaFX.
- */
+import pt.lp.equipa8.cliente.controller.LoginController;
+
 public class App extends Application {
 
     /**
-     * Inicia a aplicação e apresenta o menu principal.
-     *
-     * @param janela janela principal da aplicação
+     * Inicia a aplicação e apresenta o login.
+     * @param janela janela principal
      */
     @Override
-    public void start(Stage janela) throws IOException {
+    public void start(Stage janela) {
 
-        Scene cena = new Scene(
-
-                FXMLLoader.load(
-                        App.class.getResource("/menu.fxml")
-                )
-
-        );
-
-        janela.setTitle("Perdidos e Achados - Equipa 8");
-
-        janela.setScene(cena);
-
-        janela.setMinWidth(1050);
-
-        janela.setMinHeight(620);
-
-        janela.show();
-
+        LoginController.abrir(janela, "");
     }
 
     /**
      * Executa a aplicação JavaFX.
-     *
      * @param args argumentos da aplicação
      */
     public static void main(String[] args) {
 
         launch(args);
-
     }
-
 }

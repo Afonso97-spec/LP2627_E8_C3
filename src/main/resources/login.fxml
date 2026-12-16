@@ -1,5 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<<<<<<< HEAD
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+
+      fx:id="painel"
+
+      fx:controller="pt.lp.equipa8.cliente.controller.LoginController"
+
+      stylesheets="@registos.css"
+
+      styleClass="registos"
+
+      spacing="13"
+
+      prefWidth="460"
+
+      prefHeight="500">
+
+    <Label text="Perdidos e Achados"
+           styleClass="titulo"/>
+
+    <Label fx:id="instrucao"
+           wrapText="true"
+           text="Email de utilizador ou código de funcionário"/>
+
+    <TextField fx:id="nome"
+               promptText="Nome completo"/>
+
+    <TextField fx:id="login"
+               promptText="Email ou código de funcionário"/>
+
+    <PasswordField fx:id="senha"
+                   promptText="Palavra-passe"/>
+
+    <Button fx:id="entrar"
+            text="Entrar"
+            defaultButton="true"
+            maxWidth="Infinity"
+            styleClass="principal"
+            onAction="#autenticar"/>
+
+    <CheckBox fx:id="criar"
+              text="Criar conta de utilizador"
+              onAction="#alternar"/>
+
+    <Label fx:id="aviso"
+           wrapText="true"/>
+
+</VBox>
+=======
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.SVGPath?>
@@ -57,3 +109,4 @@
                wrapText="true"/>
     </VBox>
 </StackPane>
+>>>>>>> refs/remotes/origin/main
