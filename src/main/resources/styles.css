@@ -1,0 +1,70 @@
+/* ==========================================
+   SEPARADORES DO PAINEL DE ADMINISTRAÇÃO
+   ========================================== */
+
+.registos .tab-pane {
+    -fx-background-color: #f4f7fb;
+}
+
+.registos .tab-pane > .tab-header-area {
+    -fx-background-color: #f4f7fb;
+    -fx-padding: 0 0 10 0;
+}
+
+.registos .tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: #f4f7fb;
+}
+
+.registos .tab-pane > .tab-header-area .headers-region {
+    -fx-background-color: #f4f7fb;
+}
+
+.registos .tab-pane .tab {
+    -fx-background-color: #e8eff6;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: transparent;
+    -fx-padding: 9 18;
+}
+
+.registos .tab-pane .tab:hover {
+    -fx-background-color: #dce8f0;
+}
+
+.registos .tab-pane .tab:selected {
+    -fx-background-color: #087469;
+}
+
+.registos .tab-pane .tab .tab-label {
+    -fx-text-fill: #455e77;
+    -fx-font-family: "Arial";
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.registos .tab-pane .tab:selected .tab-label {
+    -fx-text-fill: white;
+}
+
+.registos .tab-pane > .tab-content-area {
+    -fx-background-color: #f4f7fb;
+    -fx-border-color: #d8e2ec;
+    -fx-border-radius: 0 8 8 8;
+    -fx-background-radius: 0 8 8 8;
+}
+
+/* Feedback das operações de administração */
+
+.registos #avisoRegistos,
+.registos #avisoCategorias,
+.registos #avisoSubcategorias {
+    -fx-text-fill: #526780;
+    -fx-font-family: "Arial";
+    -fx-font-size: 13px;
+}
+
+/* Realça o estado de foco nos controlos do painel */
+
+.registos .tab-pane .tab:focused {
+    -fx-focus-color: #087469;
+    -fx-faint-focus-color: transparent;
+}
