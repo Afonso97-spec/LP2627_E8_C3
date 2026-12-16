@@ -215,7 +215,10 @@ public class FormularioRegistoController {
 
         if (!conta.administrador()) {
 
-            estado.setDisable(true);
+            // Permite escolher o estado na criação
+            // e bloqueia a alteração durante a edição.
+
+            estado.setDisable(r != null);
 
             utilizador.setText(
                     Long.toString(conta.codigo())
