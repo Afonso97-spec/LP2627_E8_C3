@@ -9,7 +9,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import javafx.fxml.FXML;
-
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
@@ -64,17 +63,14 @@ public class FormularioRegistoController {
     private record Listas(
             List<OpcaoRegisto> categorias,
             List<OpcaoRegisto> marcas
-    ) {
-    }
+    ) {}
 
     /**
-     * Configura a apresentação das marcas na ComboBox.
-     * Permite selecionar Sem Marca e deixar o campo em branco.
+     * Configura a opção Sem Marca.
      */
     @FXML
     private void initialize() {
 
-        // Configura as opções apresentadas na lista
         marca.setCellFactory(lista ->
 
                 new ListCell<OpcaoRegisto>() {
@@ -87,18 +83,14 @@ public class FormularioRegistoController {
                         super.updateItem(item, vazio);
 
                         setText(
-
                                 vazio || item == null
-
                                 ? null
-
                                 : item.nome()
                         );
                     }
                 }
         );
 
-        // Deixa o campo em branco quando é selecionada Sem Marca
         marca.setButtonCell(
 
                 new ListCell<OpcaoRegisto>() {
@@ -111,13 +103,10 @@ public class FormularioRegistoController {
                         super.updateItem(item, vazio);
 
                         setText(
-
                                 vazio
                                 || item == null
                                 || item == SEM_MARCA
-
                                 ? null
-
                                 : item.nome()
                         );
                     }
@@ -126,11 +115,7 @@ public class FormularioRegistoController {
     }
 
     /**
-     * Prepara o formulário de criação ou edição.
-     * @param janela janela do formulário
-     * @param r registo original
-     * @param servico serviço de registos
-     * @param aoGuardar ação realizada após guardar
+     * Prepara a janela de criação ou edição.
      */
     void preparar(
             Stage janela,
@@ -144,28 +129,25 @@ public class FormularioRegistoController {
 
         sucesso = aoGuardar;
 
-        // Obtém a janela principal
         var principal = janela.getOwner();
 
-        // Identifica o monitor onde está a aplicação
         var ecra = Screen.getScreensForRectangle(
 
-                principal.getX() + principal.getWidth() / 2,
+                principal.getX()
+                + principal.getWidth() / 2,
 
-                principal.getY() + principal.getHeight() / 2,
+                principal.getY()
+                + principal.getHeight() / 2,
 
                 1,
-
                 1
         )
         .stream()
         .findFirst()
         .orElse(Screen.getPrimary());
 
-        // Obtém a área disponível, excluindo a barra de tarefas
         var area = ecra.getVisualBounds();
 
-        // Ajusta automaticamente o tamanho e centra a janela
         janela.setOnShown(evento -> {
 
             double largura = Math.min(
@@ -201,10 +183,25 @@ public class FormularioRegistoController {
             }
         });
 
-        // Obtém a conta autenticada
         var conta = ApiService.atual().perfil();
 
-        estado.getItems().setAll(Estado.values());
+        // Estados permitidos na criação
+
+        estado.getItems().setAll(
+                Estado.PERDIDO,
+                Estado.ENCONTRADO
+        );
+
+        // Mantém o estado quando se edita
+        // um registo já recuperado
+
+        if (r != null
+                && r.estado() == Estado.RECUPERADO) {
+
+            estado.getItems().add(
+                    Estado.RECUPERADO
+            );
+        }
 
         estado.setValue(
 
@@ -216,7 +213,6 @@ public class FormularioRegistoController {
                         : Estado.PERDIDO
         );
 
-        // Configura as permissões do utilizador
         if (!conta.administrador()) {
 
             estado.setDisable(true);
@@ -229,10 +225,11 @@ public class FormularioRegistoController {
         }
 
         data.setValue(
-                r == null ? LocalDate.now() : r.data()
+                r == null
+                ? LocalDate.now()
+                : r.data()
         );
 
-        // Preenche os campos durante a edição
         if (r != null) {
 
             cabecalho.setText(
@@ -246,11 +243,8 @@ public class FormularioRegistoController {
             local.setText(r.local());
 
             hora.setText(
-
                     r.hora() == null
-
                     ? ""
-
                     : r.hora().toString()
             );
         }
@@ -258,8 +252,8 @@ public class FormularioRegistoController {
         guardar.setDisable(true);
 
         categoria.valueProperty().addListener(
-
-                (o, a, b) -> carregarSubcategorias(b)
+                (o, a, b) ->
+                        carregarSubcategorias(b)
         );
 
         Pedido.executar(
@@ -269,24 +263,24 @@ public class FormularioRegistoController {
                 aviso,
 
                 () -> new Listas(
-
                         service.categorias(),
-
                         service.marcas()
                 ),
 
                 listas -> {
 
-                    categoria.getItems()
-                            .setAll(listas.categorias());
+                    categoria.getItems().setAll(
+                            listas.categorias()
+                    );
 
-                    // Adiciona Sem Marca como primeira opção
-                    marca.getItems().setAll(SEM_MARCA);
+                    marca.getItems().setAll(
+                            SEM_MARCA
+                    );
 
-                    // Adiciona as marcas existentes na API
-                    marca.getItems().addAll(listas.marcas());
+                    marca.getItems().addAll(
+                            listas.marcas()
+                    );
 
-                    // Deixa a marca em branco inicialmente
                     marca.setValue(SEM_MARCA);
 
                     if (listas.categorias().isEmpty()) {
@@ -296,7 +290,6 @@ public class FormularioRegistoController {
                         );
                     }
 
-                    // Recupera os dados originais do registo
                     if (r != null) {
 
                         selecionar(marca, r.marcaId());
@@ -311,30 +304,26 @@ public class FormularioRegistoController {
     }
 
     /**
-     * Seleciona uma opção através do seu identificador.
-     * @param caixa ComboBox a preencher
-     * @param id identificador da opção
+     * Seleciona uma opção pelo ID.
      */
     private void selecionar(
             ComboBox<OpcaoRegisto> caixa,
             Long id) {
 
         caixa.getItems()
-
                 .stream()
-
-                .filter(op -> Objects.equals(op.id(), id))
-
+                .filter(op ->
+                        Objects.equals(op.id(), id)
+                )
                 .findFirst()
-
                 .ifPresent(caixa::setValue);
     }
 
     /**
-     * Carrega as subcategorias da categoria selecionada.
-     * @param cat categoria selecionada
+     * Carrega as subcategorias.
      */
-    private void carregarSubcategorias(OpcaoRegisto cat) {
+    private void carregarSubcategorias(
+            OpcaoRegisto cat) {
 
         subcategoria.setValue(null);
 
@@ -360,7 +349,6 @@ public class FormularioRegistoController {
                     subcategoria.getItems().setAll(lista);
 
                     if (original != null
-
                             && Objects.equals(
                                     cat.id(),
                                     original.categoriaId()
@@ -377,16 +365,14 @@ public class FormularioRegistoController {
                     if (lista.isEmpty()) {
 
                         aviso.setText(
-                                "Esta categoria ainda não tem subcategorias."
+                                "Esta categoria ainda não "
+                                + "tem subcategorias."
                         );
                     }
                 }
         );
     }
 
-    /**
-     * Fecha o formulário sem guardar.
-     */
     @FXML
     private void cancelar() {
 
@@ -394,7 +380,7 @@ public class FormularioRegistoController {
     }
 
     /**
-     * Guarda um novo registo ou atualiza um existente.
+     * Valida e guarda o registo.
      */
     @FXML
     private void guardar() {
@@ -402,33 +388,26 @@ public class FormularioRegistoController {
         try {
 
             long autor = Pedido.codigo(
-
                     utilizador.getText(),
-
                     "O ID de utilizador"
             );
 
             if (titulo.getText().isBlank()
-
                     || descricao.getText().isBlank()
-
                     || data.getValue() == null
-
                     || categoria.getValue() == null
-
                     || subcategoria.getValue() == null
-
                     || estado.getValue() == null) {
 
                 throw new IllegalArgumentException(
-                        "Preenche todos os campos assinalados com *."
+                        "Preenche todos os campos "
+                        + "assinalados com *."
                 );
             }
 
-            LocalTime tempo = hora.getText().isBlank()
-
+            LocalTime tempo =
+                    hora.getText().isBlank()
                     ? null
-
                     : LocalTime.parse(
                             hora.getText().strip()
                     );
@@ -436,8 +415,8 @@ public class FormularioRegistoController {
             RegistoDTO dto = new RegistoDTO(
 
                     original == null
-                            ? null
-                            : original.id(),
+                    ? null
+                    : original.id(),
 
                     autor,
 
@@ -449,17 +428,14 @@ public class FormularioRegistoController {
 
                     subcategoria.getValue().id(),
 
-                    // Envia null quando não existe marca associada
                     marca.getValue() == null
-                            || marca.getValue() == SEM_MARCA
-
-                            ? null
-
-                            : marca.getValue().id(),
+                    || marca.getValue() == SEM_MARCA
+                    ? null
+                    : marca.getValue().id(),
 
                     local.getText() == null
-                            ? ""
-                            : local.getText().strip(),
+                    ? ""
+                    : local.getText().strip(),
 
                     data.getValue(),
 

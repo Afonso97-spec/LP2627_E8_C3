@@ -4,9 +4,16 @@ import java.io.IOException;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 
@@ -20,18 +27,49 @@ import javafx.fxml.FXMLLoader;
 
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import pt.lp.equipa8.cliente.dto.OpcaoRegisto;
 import pt.lp.equipa8.cliente.dto.RegistoDTO;
+import pt.lp.equipa8.cliente.model.Estado;
+
 import pt.lp.equipa8.cliente.service.ApiService;
 import pt.lp.equipa8.cliente.service.RegistoService;
+import pt.lp.equipa8.cliente.service.RegistoService.SubFiltro;
 
 public class RegistosController {
 
     @FXML private VBox painel;
+
+    @FXML private HBox indicadores;
+
+    @FXML private Label numTotal;
+
+    @FXML private Label numPerdidos;
+
+    @FXML private Label numRecuperados;
+
+    @FXML private Button recuperar;
+
+    @FXML private GridPane barra;
+
+    @FXML private Button atualizar;
+
+    @FXML private Button criar;
+
+    @FXML private ComboBox<OpcaoRegisto> categoria;
+
+    @FXML private ComboBox<OpcaoRegisto> subcategoria;
+
+    @FXML private ComboBox<OpcaoRegisto> marca;
 
     @FXML private TextField pesquisa;
 
@@ -61,6 +99,17 @@ public class RegistosController {
 
     @FXML private Button eliminar;
 
+    private final boolean encontrados;
+
+    private final boolean admin =
+            ApiService.atual().perfil().administrador();
+
+    private List<SubFiltro> subcategorias = List.of();
+
+    private boolean aAtualizar;
+
+    private boolean abrirPendente;
+
     private final RegistoService service =
             new RegistoService();
 
@@ -70,51 +119,223 @@ public class RegistosController {
     private final FilteredList<RegistoDTO> visiveis =
             new FilteredList<>(todos);
 
+    public RegistosController() {
+
+        this(false);
+    }
+
+    public RegistosController(boolean encontrados) {
+
+        this.encontrados = encontrados;
+    }
+
+    private record Dados(
+            List<RegistoDTO> registos,
+            List<OpcaoRegisto> categorias,
+            List<SubFiltro> subcategorias,
+            List<OpcaoRegisto> marcas
+    ) {}
+
     /**
-     * Inicializa a tabela e configura as permissões.
+     * Organiza os filtros consoante
+     * a largura disponível.
+     */
+    private void disporBarra(boolean larga) {
+
+        barra.getColumnConstraints().clear();
+
+        var campos = List.of(
+                categoria,
+                subcategoria,
+                marca,
+                filtro
+        );
+
+        int[] larguras = admin
+
+                ? new int[]{0, 185, 116}
+
+                : larga
+
+                ? new int[]{0, 145, 169, 125, 190, 116}
+
+                : new int[]{23, 26, 22, 29};
+
+        for (int valor : larguras) {
+
+            var coluna = new ColumnConstraints();
+
+            if (!admin && !larga) {
+
+                coluna.setPercentWidth(valor);
+
+            } else if (valor == 0) {
+
+                coluna.setHgrow(Priority.ALWAYS);
+
+            } else {
+
+                coluna.setMinWidth(valor);
+                coluna.setMaxWidth(valor);
+            }
+
+            barra.getColumnConstraints().add(coluna);
+        }
+
+        GridPane.setConstraints(
+                pesquisa,
+                0,
+                0,
+                admin || larga ? 1 : 3,
+                1
+        );
+
+        GridPane.setConstraints(
+                atualizar,
+                larguras.length - 1,
+                0
+        );
+
+        if (admin) {
+
+            GridPane.setConstraints(filtro, 1, 0);
+
+        } else {
+
+            for (int i = 0; i < campos.size(); i++) {
+
+                GridPane.setConstraints(
+                        campos.get(i),
+                        larga ? i + 1 : i,
+                        larga ? 0 : 1
+                );
+            }
+        }
+    }
+
+    /**
+     * Inicializa a interface.
      */
     @FXML
     private void initialize() {
 
-        boolean admin =
-                ApiService.atual().perfil().administrador();
+        boolean pessoal = !admin && !encontrados;
 
-        editar.setVisible(!admin);
-        editar.setManaged(!admin);
+        indicadores.setVisible(pessoal);
+        indicadores.setManaged(pessoal);
+
+        recuperar.setVisible(pessoal);
+        recuperar.setManaged(pessoal);
+
+        editar.setVisible(pessoal);
+        editar.setManaged(pessoal);
+
+        criar.setVisible(!encontrados);
+        criar.setManaged(!encontrados);
 
         eliminar.setVisible(admin);
         eliminar.setManaged(admin);
 
-        tituloLista.setText(
-                admin ? "Todos os registos" : "Os meus registos"
+        for (var campo : List.of(
+                categoria,
+                subcategoria,
+                marca)) {
+
+            campo.setVisible(!admin);
+            campo.setManaged(!admin);
+        }
+
+        painel.disabledProperty().addListener(
+                (o, antes, agora) -> {
+
+                    if (!agora && abrirPendente) {
+
+                        abrirPendente = false;
+
+                        Platform.runLater(() -> {
+
+                            if (painel.getScene() != null) {
+
+                                abrir(null);
+                            }
+                        });
+                    }
+                }
         );
+
+        disporBarra(false);
+
+        if (!admin) {
+
+            barra.widthProperty().addListener(
+                    (o, antes, agora) -> {
+
+                        if ((antes.doubleValue() >= 970)
+                                != (agora.doubleValue() >= 970)) {
+
+                            disporBarra(
+                                    agora.doubleValue() >= 970
+                            );
+                        }
+                    }
+            );
+
+            pesquisa.setPromptText(
+
+                    encontrados
+
+                    ? "Pesquisar por ID, objeto ou local"
+
+                    : "Pesquisar nos meus registos"
+            );
+        }
+
+        tituloLista.setText(
+
+                admin
+
+                ? "Todos os registos"
+
+                : encontrados
+
+                ? "Objetos encontrados"
+
+                : "O meu histórico"
+        );
+
+        // Colunas da tabela
 
         id.setCellValueFactory(c ->
                 new ReadOnlyObjectWrapper<>(
                         c.getValue().id()
-                ));
+                )
+        );
 
         titulo.setCellValueFactory(c ->
                 new ReadOnlyStringWrapper(
                         c.getValue().titulo()
-                ));
+                )
+        );
 
         local.setCellValueFactory(c ->
                 new ReadOnlyStringWrapper(
                         c.getValue().local()
-                ));
+                )
+        );
 
         estado.setCellValueFactory(c ->
                 new ReadOnlyStringWrapper(
                         c.getValue().estado().name()
-                ));
+                )
+        );
 
         configurarEstados();
 
         data.setCellValueFactory(c ->
                 new ReadOnlyObjectWrapper<>(
                         c.getValue().data()
-                ));
+                )
+        );
 
         data.setCellFactory(col -> new TableCell<>() {
 
@@ -125,7 +346,9 @@ public class RegistosController {
 
                 super.updateItem(dia, vazio);
 
-                setText(vazio || dia == null
+                setText(
+
+                        vazio || dia == null
 
                         ? null
 
@@ -133,15 +356,17 @@ public class RegistosController {
                                 DateTimeFormatter.ofPattern(
                                         "dd/MM/yyyy"
                                 )
-                        ));
+                        )
+                );
             }
         });
 
         SortedList<RegistoDTO> ordenados =
                 new SortedList<>(visiveis);
 
-        ordenados.comparatorProperty()
-                .bind(tabela.comparatorProperty());
+        ordenados.comparatorProperty().bind(
+                tabela.comparatorProperty()
+        );
 
         tabela.setItems(ordenados);
 
@@ -152,35 +377,125 @@ public class RegistosController {
         var selecao = tabela.getSelectionModel()
                 .selectedItemProperty();
 
-        editar.disableProperty().bind(selecao.isNull());
+        // Apenas registos perdidos podem ser recuperados
 
-        eliminar.disableProperty().bind(selecao.isNull());
+        recuperar.disableProperty().bind(
+
+                Bindings.createBooleanBinding(
+
+                        () -> !pessoal
+
+                        || selecao.get() == null
+
+                        || selecao.get().estado()
+                                != Estado.PERDIDO,
+
+                        selecao
+                )
+        );
+
+        editar.disableProperty().bind(
+                selecao.isNull()
+        );
+
+        eliminar.disableProperty().bind(
+                selecao.isNull()
+        );
 
         selecao.addListener((obs, antigo, r) -> {
 
+            if (r == null) {
+
+                detalhe.setText("");
+
+                return;
+            }
+
+            String hora = Objects.toString(
+                    r.hora(),
+                    ""
+            );
+
+            String info = encontrados
+
+                    ? Stream.of(
+
+                            nome(
+                                    categoria,
+                                    r.categoriaId()
+                            ),
+
+                            nome(
+                                    subcategoria,
+                                    r.subcategoriaId()
+                            ),
+
+                            r.marcaId() == null
+
+                                    ? "Sem marca"
+
+                                    : nome(
+                                            marca,
+                                            r.marcaId()
+                                    )
+                    )
+                    .filter(t -> !t.isBlank())
+                    .collect(Collectors.joining(" · "))
+
+                    : Objects.toString(
+                            r.descricao(),
+                            ""
+                    );
+
             detalhe.setText(
 
-                    r == null
+                    hora
 
-                    ? ""
-
-                    : (r.hora() == null
+                    + (hora.isEmpty() || info.isEmpty()
 
                             ? ""
 
-                            : r.hora() + "   •   ")
+                            : "   •   ")
 
-                    + r.descricao()
+                    + info
             );
         });
+
+        // Filtro dos estados
 
         filtro.getItems().setAll(
                 "Todos os estados",
                 "PERDIDO",
-                "ENCONTRADO"
+                "ENCONTRADO",
+                "RECUPERADO"
         );
 
         filtro.getSelectionModel().selectFirst();
+
+        if (encontrados) {
+
+            filtro.getItems().setAll("ENCONTRADO");
+
+            filtro.getSelectionModel().selectFirst();
+
+            filtro.setDisable(true);
+
+            filtro.setStyle("-fx-opacity: 1;");
+        }
+
+        categoria.setOnAction(e -> {
+
+            if (!aAtualizar) {
+
+                atualizarSubcategorias();
+
+                filtrar();
+            }
+        });
+
+        subcategoria.setOnAction(e -> filtrar());
+
+        marca.setOnAction(e -> filtrar());
 
         pesquisa.textProperty()
                 .addListener((o, a, b) -> filtrar());
@@ -192,7 +507,7 @@ public class RegistosController {
     }
 
     /**
-     * Configura a apresentação visual dos estados.
+     * Configura as etiquetas dos três estados.
      */
     private void configurarEstados() {
 
@@ -219,21 +534,28 @@ public class RegistosController {
                             return;
                         }
 
-                        boolean perdido =
-                                "PERDIDO".equals(valor);
-
                         etiqueta.setText(
-                                perdido
-                                ? "Perdido"
-                                : "Encontrado"
+
+                                switch (Estado.valueOf(valor)) {
+
+                                    case PERDIDO ->
+                                            "Perdido";
+
+                                    case ENCONTRADO ->
+                                            "Encontrado";
+
+                                    case RECUPERADO ->
+                                            "Recuperado";
+                                }
                         );
 
                         etiqueta.getStyleClass().setAll(
+
                                 "label",
+
                                 "etiqueta",
-                                perdido
-                                ? "perdido"
-                                : "encontrado"
+
+                                valor.toLowerCase(Locale.ROOT)
                         );
 
                         setGraphic(etiqueta);
@@ -243,7 +565,7 @@ public class RegistosController {
     }
 
     /**
-     * US02 - Carrega os registos disponíveis para a conta.
+     * Carrega os registos e os filtros.
      */
     @FXML
     private void recarregar() {
@@ -254,11 +576,82 @@ public class RegistosController {
 
                 aviso,
 
-                service::listarRegistos,
+                () -> {
 
-                lista -> {
+                    var lista = encontrados
 
-                    todos.setAll(lista);
+                            ? service.encontrados()
+
+                            : service.listarRegistos();
+
+                    if (admin) {
+
+                        return new Dados(
+                                lista,
+                                List.of(),
+                                List.of(),
+                                List.of()
+                        );
+                    }
+
+                    return new Dados(
+                            lista,
+                            service.categorias(),
+                            service.todasSubcategorias(),
+                            service.marcas()
+                    );
+                },
+
+                dados -> {
+
+                    if (!admin) {
+
+                        aAtualizar = true;
+
+                        subcategorias =
+                                dados.subcategorias();
+
+                        opcoes(
+                                categoria,
+                                "Categoria",
+                                dados.categorias()
+                        );
+
+                        atualizarSubcategorias();
+
+                        opcoes(
+                                marca,
+                                "Marca",
+                                dados.marcas()
+                        );
+
+                        aAtualizar = false;
+                    }
+
+                    todos.setAll(dados.registos());
+
+                    if (!admin) {
+
+                        todos.sort(
+
+                                Comparator.comparing(
+                                        RegistoDTO::data
+                                )
+                                .reversed()
+
+                                .thenComparing(
+                                        RegistoDTO::hora,
+                                        Comparator.nullsLast(
+                                                Comparator.reverseOrder()
+                                        )
+                                )
+
+                                .thenComparing(
+                                        RegistoDTO::id,
+                                        Comparator.reverseOrder()
+                                )
+                        );
+                    }
 
                     filtrar();
                 }
@@ -266,9 +659,110 @@ public class RegistosController {
     }
 
     /**
-     * Remove acentos e converte o texto para minúsculas.
-     * @param texto texto introduzido
-     * @return texto normalizado
+     * Preenche as opções de cada filtro.
+     */
+    private void opcoes(
+            ComboBox<OpcaoRegisto> campo,
+            String nome,
+            List<OpcaoRegisto> lista) {
+
+        long anterior = escolha(campo);
+
+        campo.getItems().setAll(
+                new OpcaoRegisto(0, nome)
+        );
+
+        if (campo == marca) {
+
+            campo.getItems().add(
+                    new OpcaoRegisto(-1, "Sem marca")
+            );
+        }
+
+        campo.getItems().addAll(lista);
+
+        campo.setValue(
+
+                campo.getItems()
+                        .stream()
+                        .filter(o -> o.id() == anterior)
+                        .findFirst()
+                        .orElse(
+                                campo.getItems().getFirst()
+                        )
+        );
+    }
+
+    private String nome(
+            ComboBox<OpcaoRegisto> campo,
+            Long id) {
+
+        return campo.getItems()
+                .stream()
+                .filter(o ->
+                        Objects.equals(o.id(), id)
+                )
+                .map(OpcaoRegisto::nome)
+                .findFirst()
+                .orElse("");
+    }
+
+    private long escolha(
+            ComboBox<OpcaoRegisto> campo) {
+
+        return campo.getValue() == null
+
+                ? 0
+
+                : campo.getValue().id();
+    }
+
+    /**
+     * Atualiza as subcategorias disponíveis.
+     */
+    private void atualizarSubcategorias() {
+
+        long cat = escolha(categoria);
+
+        opcoes(
+
+                subcategoria,
+
+                "Subcategoria",
+
+                subcategorias.stream()
+
+                        .filter(s ->
+                                cat == 0
+                                || s.categoriaId() == cat
+                        )
+
+                        .map(s ->
+                                new OpcaoRegisto(
+                                        s.id(),
+                                        s.nome()
+                                )
+                        )
+
+                        .toList()
+        );
+    }
+
+    private boolean corresponde(
+            long escolhido,
+            Long id) {
+
+        return escolhido == 0
+
+                || (escolhido == -1
+
+                        ? id == null
+
+                        : Objects.equals(escolhido, id));
+    }
+
+    /**
+     * Remove acentos da pesquisa.
      */
     private String normalizar(String texto) {
 
@@ -281,37 +775,102 @@ public class RegistosController {
     }
 
     /**
-     * Filtra os registos pela pesquisa e pelo estado.
+     * Aplica os filtros e atualiza os indicadores.
      */
     @FXML
     private void filtrar() {
+
+        if (aAtualizar) {
+
+            return;
+        }
 
         String termo = normalizar(
                 pesquisa.getText().strip()
         );
 
+        long cat = escolha(categoria);
+
+        long sub = escolha(subcategoria);
+
+        long mar = escolha(marca);
+
         visiveis.setPredicate(r ->
 
-                (filtro.getSelectionModel()
+                corresponde(cat, r.categoriaId())
+
+                && corresponde(sub, r.subcategoriaId())
+
+                && corresponde(mar, r.marcaId())
+
+                && (!encontrados
+                        || r.estado() == Estado.ENCONTRADO)
+
+                && (filtro.getSelectionModel()
                         .getSelectedIndex() <= 0
 
-                || r.estado().name()
-                        .equals(filtro.getValue()))
+                        || r.estado().name()
+                                .equals(filtro.getValue()))
 
-                &&
+                && (termo.equals(r.id().toString())
 
-                (termo.equals(r.id().toString())
+                        || normalizar(
 
-                || normalizar(
+                                r.titulo() + " "
 
-                        r.titulo() + " "
+                                + Objects.toString(
+                                        r.descricao(),
+                                        ""
+                                )
 
-                        + r.descricao() + " "
+                                + " "
 
-                        + Objects.toString(r.local(), "")
+                                + Objects.toString(
+                                        r.local(),
+                                        ""
+                                )
 
-                ).contains(termo))
+                        ).contains(termo))
         );
+
+        // Indicadores do histórico pessoal
+
+        if (!admin && !encontrados) {
+
+            numTotal.setText(
+                    Integer.toString(todos.size())
+            );
+
+            numPerdidos.setText(
+
+                    Long.toString(
+
+                            todos.stream()
+
+                                    .filter(r ->
+                                            r.estado()
+                                            == Estado.PERDIDO
+                                    )
+
+                                    .count()
+                    )
+            );
+
+            numRecuperados.setText(
+
+                    Long.toString(
+
+                            todos.stream()
+
+                                    .filter(r ->
+                                            r.estado()
+                                            == Estado.RECUPERADO
+                                    )
+
+                                    .count()
+                    )
+            );
+        }
 
         total.setText(
                 visiveis.size() + " de " + todos.size()
@@ -319,22 +878,141 @@ public class RegistosController {
     }
 
     /**
-     * US01 e US05 - Abre o formulário de criação.
+     * Marca o objeto selecionado como recuperado.
      */
     @FXML
-    private void novo() {
+    private void recuperar() {
+
+        var item = tabela.getSelectionModel()
+                .getSelectedItem();
+
+        if (admin
+                || encontrados
+                || item == null
+                || item.estado() != Estado.PERDIDO) {
+
+            return;
+        }
+
+        var confirmar = new ButtonType(
+                "Confirmar",
+                ButtonBar.ButtonData.OK_DONE
+        );
+
+        var cancelar = new ButtonType(
+                "Cancelar",
+                ButtonBar.ButtonData.CANCEL_CLOSE
+        );
+
+        var dialogo = new Alert(
+
+                Alert.AlertType.CONFIRMATION,
+
+                "O registo ficará no teu histórico. "
+                + "Esta alteração não pode ser desfeita.",
+
+                cancelar,
+
+                confirmar
+        );
+
+        dialogo.initOwner(
+                painel.getScene().getWindow()
+        );
+
+        dialogo.setTitle("Confirmar recuperação");
+
+        dialogo.setHeaderText(
+                "Já recuperaste o objeto «"
+                + item.titulo()
+                + "»?"
+        );
+
+        if (dialogo.showAndWait()
+                .orElse(cancelar) != confirmar) {
+
+            return;
+        }
+
+        Pedido.executar(
+
+                painel,
+
+                aviso,
+
+                () -> service.recuperar(item.id()),
+
+                atualizado -> {
+
+                    int posicao = todos.indexOf(item);
+
+                    if (posicao < 0) {
+
+                        recarregar();
+
+                        return;
+                    }
+
+                    tabela.getSelectionModel()
+                            .clearSelection();
+
+                    todos.set(posicao, atualizado);
+
+                    filtrar();
+
+                    if (visiveis.contains(atualizado)) {
+
+                        tabela.getSelectionModel()
+                                .select(atualizado);
+                    }
+
+                    aviso.setText(
+
+                            "Registo #"
+
+                            + atualizado.id()
+
+                            + " marcado como recuperado."
+                    );
+                }
+        );
+    }
+
+    /**
+     * Abre a janela de novo registo.
+     */
+    @FXML
+    void novo() {
+
+        if (encontrados) {
+
+            return;
+        }
+
+        if (painel.isDisabled()) {
+
+            abrirPendente = true;
+
+            return;
+        }
 
         abrir(null);
     }
 
     /**
-     * Abre o formulário de edição do registo selecionado.
+     * Edita o registo selecionado.
      */
     @FXML
     private void editar() {
 
-        RegistoDTO registo = tabela.getSelectionModel()
-                .getSelectedItem();
+        if (admin || encontrados) {
+
+            return;
+        }
+
+        RegistoDTO registo =
+                tabela.getSelectionModel()
+                        .getSelectedItem();
 
         if (registo != null) {
 
@@ -344,7 +1022,9 @@ public class RegistosController {
 
                     aviso,
 
-                    () -> service.obterRegisto(registo.id()),
+                    () -> service.obterRegisto(
+                            registo.id()
+                    ),
 
                     this::abrir
             );
@@ -352,8 +1032,7 @@ public class RegistosController {
     }
 
     /**
-     * Abre a janela de criação ou edição.
-     * @param original registo original ou null para criação
+     * Abre o formulário.
      */
     private void abrir(RegistoDTO original) {
 
@@ -403,11 +1082,21 @@ public class RegistosController {
                     guardado -> {
 
                         todos.removeIf(r ->
-                                r.id().equals(guardado.id()));
+                                r.id().equals(guardado.id())
+                        );
 
                         todos.addFirst(guardado);
 
                         pesquisa.clear();
+
+                        for (var campo : List.of(
+                                categoria,
+                                subcategoria,
+                                marca)) {
+
+                            campo.getSelectionModel()
+                                    .selectFirst();
+                        }
 
                         filtro.getSelectionModel()
                                 .selectFirst();
@@ -420,8 +1109,11 @@ public class RegistosController {
                         tabela.scrollTo(guardado);
 
                         aviso.setText(
+
                                 "Registo #"
+
                                 + guardado.id()
+
                                 + " guardado."
                         );
 
@@ -441,13 +1133,14 @@ public class RegistosController {
     }
 
     /**
-     * Elimina um registo após confirmação do administrador.
+     * Elimina um registo.
      */
     @FXML
     private void eliminar() {
 
-        RegistoDTO item = tabela.getSelectionModel()
-                .getSelectedItem();
+        RegistoDTO item =
+                tabela.getSelectionModel()
+                        .getSelectedItem();
 
         if (item == null) {
 
@@ -470,7 +1163,8 @@ public class RegistosController {
         );
 
         if (dialogo.showAndWait()
-                .orElse(ButtonType.CANCEL) == ButtonType.OK) {
+                .orElse(ButtonType.CANCEL)
+                == ButtonType.OK) {
 
             Pedido.executar(
 
