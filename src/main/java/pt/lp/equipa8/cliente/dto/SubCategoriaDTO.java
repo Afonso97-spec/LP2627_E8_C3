@@ -5,15 +5,10 @@ public record SubCategoriaDTO(
         String nome,
         Long categoriaId
 ) {
-<<<<<<< HEAD
 
     @Override
     public String toString() {
 
-=======
-    @Override
-    public String toString() {
->>>>>>> refs/remotes/origin/main
         return nome;
     }
 }
