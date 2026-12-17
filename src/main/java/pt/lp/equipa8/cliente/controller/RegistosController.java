@@ -100,22 +100,18 @@ public class RegistosController {
 
     private final boolean encontrados;
 
-    private final boolean admin =
-            ApiService.atual().perfil().administrador();
+    private final boolean admin = ApiService.atual().perfil().administrador();
 
     private List<SubFiltro> subcategorias = List.of();
 
     private boolean aAtualizar;
     private boolean abrirPendente;
 
-    private final RegistoService service =
-            new RegistoService();
+    private final RegistoService service = new RegistoService();
 
-    private final ObservableList<RegistoDTO> todos =
-            FXCollections.observableArrayList();
+    private final ObservableList<RegistoDTO> todos = FXCollections.observableArrayList();
 
-    private final FilteredList<RegistoDTO> visiveis =
-            new FilteredList<>(todos);
+    private final FilteredList<RegistoDTO> visiveis = new FilteredList<>(todos);
 
     public RegistosController() {
         this(false);
@@ -125,16 +121,15 @@ public class RegistosController {
         this.encontrados = encontrados;
     }
 
-    private record Dados(
-            List<RegistoDTO> registos,
-            List<OpcaoRegisto> categorias,
-            List<SubFiltro> subcategorias,
-            List<OpcaoRegisto> marcas) {
+    private record Dados(List<RegistoDTO> registos,List<OpcaoRegisto> categorias,
+            			List<SubFiltro> subcategorias,List<OpcaoRegisto> marcas) {
+    	
     }
 
     /**
      * Organiza os filtros consoante a largura da janela.
      */
+    
     private void disporBarra(boolean larga) {
 
         indicadores.getStyleClass().remove("compacto");
@@ -145,18 +140,13 @@ public class RegistosController {
 
         barra.getColumnConstraints().clear();
 
-        var campos = List.of(
-                categoria,
-                subcategoria,
-                marca,
-                filtro
+        var campos = List.of(categoria,subcategoria,marca,filtro
+        		
         );
 
-        int[] larguras = admin
-                ? new int[]{0, 185, 116}
-                : larga
-                ? new int[]{0, 145, 169, 125, 190, 116}
-                : new int[]{23, 26, 22, 29};
+        int[] larguras = admin ? new int[]{0, 185, 116} : larga
+                		? new int[]{0, 145, 169, 125, 190, 116}
+                		: new int[]{23, 26, 22, 29};
 
         for (int valor : larguras) {
 
@@ -179,19 +169,9 @@ public class RegistosController {
             barra.getColumnConstraints().add(coluna);
         }
 
-        GridPane.setConstraints(
-                pesquisa,
-                0,
-                0,
-                admin || larga ? 1 : 3,
-                1
-        );
+        GridPane.setConstraints(pesquisa,0,0,admin || larga ? 1 : 3,1);
 
-        GridPane.setConstraints(
-                atualizar,
-                larguras.length - 1,
-                0
-        );
+        GridPane.setConstraints(atualizar,larguras.length - 1,0);
 
         if (admin) {
 
@@ -201,11 +181,8 @@ public class RegistosController {
 
             for (int i = 0; i < campos.size(); i++) {
 
-                GridPane.setConstraints(
-                        campos.get(i),
-                        larga ? i + 1 : i,
-                        larga ? 0 : 1
-                );
+                GridPane.setConstraints(campos.get(i),larga ? i + 1 : i,larga ? 0 : 1);
+                
             }
         }
     }
@@ -213,6 +190,7 @@ public class RegistosController {
     /**
      * Inicializa a interface e configura as permissões.
      */
+    
     @FXML
     private void initialize() {
 
@@ -223,20 +201,12 @@ public class RegistosController {
 
             configurarCartao(cardTotal, null);
 
-            configurarCartao(
-                    cardPerdidos,
-                    Estado.PERDIDO
-            );
+            configurarCartao(cardPerdidos,Estado.PERDIDO);
 
-            configurarCartao(
-                    cardEncontrados,
-                    Estado.ENCONTRADO
-            );
+            configurarCartao(cardEncontrados,Estado.ENCONTRADO);
 
-            configurarCartao(
-                    cardRecuperados,
-                    Estado.RECUPERADO
-            );
+            configurarCartao(cardRecuperados,Estado.RECUPERADO);
+            
         }
 
         // Indicadores do histórico pessoal.
@@ -256,10 +226,7 @@ public class RegistosController {
         criar.setManaged(!encontrados);
 
         // Filtros.
-        for (var campo : List.of(
-                categoria,
-                subcategoria,
-                marca)) {
+        for (var campo : List.of(categoria,subcategoria,marca)) {
 
             campo.setVisible(!admin);
             campo.setManaged(!admin);
@@ -302,9 +269,7 @@ public class RegistosController {
             );
 
             pesquisa.setPromptText(
-                    encontrados
-                            ? "Pesquisar por ID, objeto ou local"
-                            : "Pesquisar nos meus registos"
+                    encontrados ? "Pesquisar por ID, objeto ou local" : "Pesquisar nos meus registos"
             );
         }
 
@@ -313,81 +278,41 @@ public class RegistosController {
         eliminar.setManaged(admin);
 
         tituloLista.setText(
-                admin
-                        ? "Todos os registos"
-                        : encontrados
-                        ? "Objetos encontrados"
-                        : "O meu histórico"
+                admin ? "Todos os registos" : encontrados ? "Objetos encontrados" : "O meu histórico"
         );
 
         // Configuração das colunas.
-        id.setCellValueFactory(c ->
-                new ReadOnlyObjectWrapper<>(
-                        c.getValue().id()
-                )
-        );
+        id.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().id()));
 
-        titulo.setCellValueFactory(c ->
-                new ReadOnlyStringWrapper(
-                        c.getValue().titulo()
-                )
-        );
+        titulo.setCellValueFactory(c ->new ReadOnlyStringWrapper(c.getValue().titulo()));
 
-        local.setCellValueFactory(c ->
-                new ReadOnlyStringWrapper(
-                        c.getValue().local()
-                )
-        );
+        local.setCellValueFactory(c ->new ReadOnlyStringWrapper(c.getValue().local()));
 
-        estado.setCellValueFactory(c ->
-                new ReadOnlyStringWrapper(
-                        c.getValue().estado().name()
-                )
-        );
+        estado.setCellValueFactory(c ->new ReadOnlyStringWrapper(c.getValue().estado().name()));
 
         configurarEstados();
 
-        data.setCellValueFactory(c ->
-                new ReadOnlyObjectWrapper<>(
-                        c.getValue().data()
-                )
-        );
+        data.setCellValueFactory(c ->new ReadOnlyObjectWrapper<>(c.getValue().data()));
 
         data.setCellFactory(col -> new TableCell<>() {
 
             @Override
-            protected void updateItem(
-                    LocalDate dia,
-                    boolean vazio) {
+            protected void updateItem(LocalDate dia,boolean vazio) {
 
                 super.updateItem(dia, vazio);
 
-                setText(
-                        vazio || dia == null
-                                ? null
-                                : dia.format(
-                                        DateTimeFormatter.ofPattern(
-                                                "dd/MM/yyyy"
-                                        )
-                                )
-                );
-            }
-        });
+                setText(vazio || dia == null? null: dia.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));}});
 
-        SortedList<RegistoDTO> ordenados =
-                new SortedList<>(visiveis);
+        SortedList<RegistoDTO> ordenados = new SortedList<>(visiveis);
 
-        ordenados.comparatorProperty()
-                .bind(tabela.comparatorProperty());
+        ordenados.comparatorProperty().bind(tabela.comparatorProperty());
 
         tabela.setItems(ordenados);
 
-        tabela.setPlaceholder(
-                new Label("Sem registos para apresentar.")
+        tabela.setPlaceholder(new Label("Sem registos para apresentar.")
         );
 
-        var selecao = tabela.getSelectionModel()
-                .selectedItemProperty();
+        var selecao = tabela.getSelectionModel().selectedItemProperty();
 
         // Ativação do botão de recuperação.
         recuperar.disableProperty().bind(
