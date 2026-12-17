@@ -58,6 +58,13 @@ A interface adapta o menu e os controlos ao perfil autenticado. A autorização 
 - `java.net.http.HttpClient` para pedidos HTTP
 - FXML e CSS para a interface
 
+## Executar a aplicação
+
+Na raiz do projeto, onde se encontra o `pom.xml`, executa:
+
+```bash
+mvn clean javafx:run
+````
 ## Estrutura do projeto
 
 ```text
