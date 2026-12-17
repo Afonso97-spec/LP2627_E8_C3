@@ -15,32 +15,44 @@ import pt.lp.equipa8.cliente.service.MarcaService;
 
 /**
  * Controla o formulário de criação (US17) e edição (US16) de uma marca.
+ *
+ * @author João Lima (53779)
  */
 public class FormularioMarcaController {
 
+    /** Painel do formulário. */
     @FXML
     private VBox painel;
 
+    /** Título do formulário. */
     @FXML
     private Label cabecalho;
 
+    /** Campo do nome. */
     @FXML
     private TextField nome;
 
+    /** Mensagem de erro. */
     @FXML
     private Label aviso;
 
+    /** Botão Guardar. */
     @FXML
     private Button guardar;
 
+    /** Janela do formulário. */
     private Stage janela;
 
+    /** Marca a editar, ou null para criar. */
     private MarcaDTO original;
 
+    /** Marcas já existentes. */
     private List<MarcaDTO> existentes;
 
+    /** Serviço das marcas. */
     private MarcaService service;
 
+    /** Ação depois de guardar. */
     private Consumer<MarcaDTO> sucesso;
 
     /**

@@ -26,65 +26,87 @@ import pt.lp.equipa8.cliente.service.ApiService;
 /**
  * Controla a listagem e as operações das marcas (US15, US16 e US17)
  * e mostra os registos de cada marca (relação 1:N Marca - Registo).
+ *
+ * @author João Lima (53779)
  */
 public class MarcasController {
 
+    /** Painel principal. */
     @FXML
     private VBox painel;
 
+    /** Campo de pesquisa. */
     @FXML
     private TextField pesquisa;
 
+    /** Tabela das marcas. */
     @FXML
     private TableView<MarcaDTO> tabela;
 
+    /** Coluna do ID. */
     @FXML
     private TableColumn<MarcaDTO, Long> id;
 
+    /** Coluna do nome. */
     @FXML
     private TableColumn<MarcaDTO, String> nome;
 
+    /** Coluna do número de registos. */
     @FXML
     private TableColumn<MarcaDTO, Integer> registos;
 
+    /** Marca selecionada no painel lateral. */
     @FXML
     private Label marcaEscolhida;
 
+    /** Tabela dos registos da marca. */
     @FXML
     private TableView<RegistoDTO> tabelaRegistos;
 
+    /** Coluna do ID do registo. */
     @FXML
     private TableColumn<RegistoDTO, Long> registoId;
 
+    /** Coluna do objeto. */
     @FXML
     private TableColumn<RegistoDTO, String> registoObjeto;
 
+    /** Coluna do estado. */
     @FXML
     private TableColumn<RegistoDTO, String> registoEstado;
 
+    /** Detalhe da marca selecionada. */
     @FXML
     private Label detalhe;
 
+    /** Mensagens para o utilizador. */
     @FXML
     private Label aviso;
 
+    /** Contador de marcas. */
     @FXML
     private Label total;
 
+    /** Botão Editar. */
     @FXML
     private Button editar;
 
+    /** Botão Eliminar. */
     @FXML
     private Button eliminar;
     
+    /** Botão Nova marca. */
     @FXML
     private Button novaMarca;
 
+    /** Serviço das marcas. */
     private final MarcaService service = new MarcaService();
 
+    /** Todas as marcas. */
     private final ObservableList<MarcaDTO> todas =
             FXCollections.observableArrayList();
 
+    /** Marcas visíveis depois da pesquisa. */
     private final FilteredList<MarcaDTO> visiveis =
             new FilteredList<>(todas);
 
