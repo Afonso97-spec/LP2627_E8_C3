@@ -1,33 +1,65 @@
-# LP2627_E8_C3 · Cliente JavaFX
+# LP2627_E8_C3 — Perdidos e Achados
 
-Projeto da equipa 8 para a Componente 3 de Laboratório de Programação, no ano letivo 2026/2027.
+Aplicação de ambiente de trabalho desenvolvida em JavaFX pela Equipa 8, no âmbito da Componente 3 de Laboratório de Programação, no ano letivo de 2026/2027.
 
-O objetivo é desenvolver uma aplicação de ambiente de trabalho em JavaFX que permita consultar, criar, editar e eliminar dados através da API REST desenvolvida pela equipa na Componente 2. Para testar estas operações na interface, a API tem de estar em execução.
+O cliente permite criar uma conta, iniciar e terminar sessão e consultar ou gerir registos de objetos perdidos e encontrados. A interface adapta as opções disponíveis ao perfil autenticado e comunica com uma API REST.
 
-## Equipa n.º 8
+**Repositório:** [LP2627_E8_C3](https://github.com/Afonso97-spec/LP2627_E8_C3)
 
-| Nome | N.º de estudante |
+## Funcionalidades
+
+- Login de utilizadores por email e palavra-passe.
+- Login de administradores por código de funcionário e palavra-passe.
+- Criação de contas de utilizador a partir do ecrã de login.
+- Criação, consulta, pesquisa e filtragem de registos.
+- Consulta do histórico de registos pelo administrador.
+- Eliminação de registos pelo administrador, após confirmação.
+- Consulta e gestão de marcas, incluindo pesquisa e consulta dos registos associados.
+- Listagem de utilizadores pelo administrador.
+- Terminar sessão e regressar ao ecrã de login.
+
+## Perfis de acesso
+
+| Perfil | Funcionalidades disponíveis na interface |
 | --- | --- |
-| Arthur Carvalho | 53987 |
-| Afonso Pinto | 54290 |
-| Diana Santos | 53267 |
-| Tomás Santos | 54379 |
-| João Lima | 53779 |
+| Utilizador | Criar registos, consultar os seus registos, pesquisar e filtrar registos, consultar objetos encontrados e editar os seus registos. |
+| Administrador | Consultar todos os registos, consultar o histórico, eliminar registos, consultar utilizadores e gerir marcas. |
 
-## Estrutura do projeto
+As opções de administração são apresentadas apenas ao perfil de administrador. A autorização efetiva das operações é responsabilidade do serviço REST.
 
-| Caminho | Conteúdo |
+## Ecrãs
+
+| Ecrã | Descrição |
 | --- | --- |
-| `src/main/java/` | Código Java do cliente. |
-| `src/main/resources/` | Recursos da interface, como ficheiros FXML, folhas de estilo e imagens. |
-| `pom.xml` | Configuração do projeto Maven e das suas dependências. |
-| `.gitignore` | Regras para excluir ficheiros locais e resultados da compilação, como `target/`. |
+| Login | Autenticação de utilizadores e administradores; permite alternar para a criação de conta. |
+| Registos | Pesquisa, filtros e consulta dos registos disponíveis para o perfil autenticado. |
+| Histórico | Consulta dos registos pelo administrador. |
+| Marcas | Consulta e gestão de marcas e dos registos associados. |
+| Utilizadores | Consulta da lista de utilizadores pelo administrador. |
+| Painel de administração | FXML com separadores para registos, categorias e subcategorias. |
 
-## Abrir o projeto no Eclipse
+> **Estado do painel de administração:** no estado atual do repositório, o menu aponta para `categorias.fxml` e `subcategorias.fxml`, mas esses ficheiros não estão incluídos. O `administradores.fxml` existe, mas ainda não está ligado a uma opção do menu.
 
-1. Na página do repositório no GitHub, selecionar **Code → HTTPS** e copiar o endereço.
-2. No Eclipse, abrir **Window → Show View → Other… → Git → Git Repositories**.
-3. Selecionar **Clone a Git repository**, colar o endereço e escolher a branch `main`.
-4. Escolher a pasta local onde guardar o projeto e clicar em **Finish**.
-5. Abrir **File → Import… → Maven → Existing Maven Projects**.
-6. Em **Root Directory**, selecionar a pasta clonada. Confirmar que o `pom.xml` aparece selecionado e clicar em **Finish**.
+## Tecnologias
+
+- Java 21
+- JavaFX 21
+- Maven
+- Jackson para conversão entre JSON e objetos Java
+- `java.net.http.HttpClient` para comunicação HTTP
+
+## Requisitos
+
+- JDK 21 instalado.
+- Maven instalado.
+- API REST acessível pela aplicação.
+- Uma conta de utilizador ou administrador criada no ambiente utilizado.
+
+A aplicação não inclui credenciais de demonstração. As credenciais devem corresponder a contas disponíveis no serviço REST.
+
+## Executar a aplicação
+
+Na raiz do projeto, onde se encontra o `pom.xml`, executa:
+
+```bash
+mvn clean javafx:run
