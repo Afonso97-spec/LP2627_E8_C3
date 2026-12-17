@@ -7,6 +7,7 @@ import java.util.List;
  *
  * Exemplo: { "id": 1, "nome": "Nike", "registoIds": [3, 5] }
  *
+ * @author João Lima (53779)
  * @param id identificador da marca
  * @param nome nome da marca
  * @param registoIds identificadores dos registos que usam a marca (relação 1:N)

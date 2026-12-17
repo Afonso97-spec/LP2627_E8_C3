@@ -6,12 +6,18 @@ import pt.lp.equipa8.cliente.dto.MarcaDTO;
 import pt.lp.equipa8.cliente.dto.NomeRequest;
 import pt.lp.equipa8.cliente.dto.RegistoDTO;
 
+/**
+ * Faz os pedidos das marcas à API.
+ *
+ * @author João Lima (53779)
+ */
 public class MarcaService {
 
+    /** Ligação à API. */
     private final ApiService api = ApiService.atual();
 
     /**
-     * Lista as marcas existentes.
+     * Lista as marcas existentes (GET).
      * @return lista de marcas
      */
     
@@ -22,7 +28,7 @@ public class MarcaService {
     }
 
     /**
-     * Cria uma marca.
+     * Cria uma marca (POST).
      * @param nome nome da marca
      * @return marca criada
      */
@@ -34,7 +40,7 @@ public class MarcaService {
     }
 
     /**
-     * Atualiza uma marca.
+     * Atualiza uma marca (PUT).
      * @param id identificador da marca
      * @param nome novo nome
      * @return marca atualizada
@@ -47,7 +53,7 @@ public class MarcaService {
     }
 
     /**
-     * Elimina uma marca.
+     * Elimina uma marca (DELETE).
      * @param id identificador da marca
      */
     
