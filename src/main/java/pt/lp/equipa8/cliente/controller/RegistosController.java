@@ -4,15 +4,11 @@ import java.io.IOException;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
-import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -28,6 +24,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseButton;
+
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -40,7 +39,6 @@ import javafx.stage.Stage;
 import pt.lp.equipa8.cliente.dto.OpcaoRegisto;
 import pt.lp.equipa8.cliente.dto.RegistoDTO;
 import pt.lp.equipa8.cliente.model.Estado;
-
 import pt.lp.equipa8.cliente.service.ApiService;
 import pt.lp.equipa8.cliente.service.RegistoService;
 import pt.lp.equipa8.cliente.service.RegistoService.SubFiltro;
@@ -49,32 +47,39 @@ public class RegistosController {
 
     @FXML private VBox painel;
 
+    // Indicadores estatísticos
     @FXML private HBox indicadores;
 
     @FXML private Label numTotal;
-
     @FXML private Label numPerdidos;
-
+    @FXML private Label numEncontrados;
     @FXML private Label numRecuperados;
 
-    @FXML private Button recuperar;
+    // Cartões clicáveis
+    @FXML private HBox cardTotal;
+    @FXML private HBox cardPerdidos;
+    @FXML private HBox cardEncontrados;
+    @FXML private HBox cardRecuperados;
 
+    // Botões
+    @FXML private Button recuperar;
+    @FXML private Button atualizar;
+    @FXML private Button criar;
+    @FXML private Button editar;
+    @FXML private Button eliminar;
+
+    // Filtros
     @FXML private GridPane barra;
 
-    @FXML private Button atualizar;
-
-    @FXML private Button criar;
-
     @FXML private ComboBox<OpcaoRegisto> categoria;
-
     @FXML private ComboBox<OpcaoRegisto> subcategoria;
-
     @FXML private ComboBox<OpcaoRegisto> marca;
 
     @FXML private TextField pesquisa;
 
     @FXML private ComboBox<String> filtro;
 
+    // Tabela
     @FXML private TableView<RegistoDTO> tabela;
 
     @FXML private TableColumn<RegistoDTO, Long> id;
@@ -87,17 +92,11 @@ public class RegistosController {
 
     @FXML private TableColumn<RegistoDTO, LocalDate> data;
 
+    // Mensagens
     @FXML private Label aviso;
-
     @FXML private Label detalhe;
-
     @FXML private Label total;
-
     @FXML private Label tituloLista;
-
-    @FXML private Button editar;
-
-    @FXML private Button eliminar;
 
     private final boolean encontrados;
 
@@ -107,7 +106,6 @@ public class RegistosController {
     private List<SubFiltro> subcategorias = List.of();
 
     private boolean aAtualizar;
-
     private boolean abrirPendente;
 
     private final RegistoService service =
@@ -120,12 +118,10 @@ public class RegistosController {
             new FilteredList<>(todos);
 
     public RegistosController() {
-
         this(false);
     }
 
     public RegistosController(boolean encontrados) {
-
         this.encontrados = encontrados;
     }
 
@@ -133,14 +129,19 @@ public class RegistosController {
             List<RegistoDTO> registos,
             List<OpcaoRegisto> categorias,
             List<SubFiltro> subcategorias,
-            List<OpcaoRegisto> marcas
-    ) {}
+            List<OpcaoRegisto> marcas) {
+    }
 
     /**
-     * Organiza os filtros consoante
-     * a largura disponível.
+     * Organiza os filtros consoante a largura da janela.
      */
     private void disporBarra(boolean larga) {
+
+        indicadores.getStyleClass().remove("compacto");
+
+        if (!larga) {
+            indicadores.getStyleClass().add("compacto");
+        }
 
         barra.getColumnConstraints().clear();
 
@@ -152,13 +153,9 @@ public class RegistosController {
         );
 
         int[] larguras = admin
-
                 ? new int[]{0, 185, 116}
-
                 : larga
-
                 ? new int[]{0, 145, 169, 125, 190, 116}
-
                 : new int[]{23, 26, 22, 29};
 
         for (int valor : larguras) {
@@ -214,28 +211,51 @@ public class RegistosController {
     }
 
     /**
-     * Inicializa a interface.
+     * Inicializa a interface e configura as permissões.
      */
     @FXML
     private void initialize() {
 
         boolean pessoal = !admin && !encontrados;
 
+        // Configuração dos cartões clicáveis.
+        if (pessoal) {
+
+            configurarCartao(cardTotal, null);
+
+            configurarCartao(
+                    cardPerdidos,
+                    Estado.PERDIDO
+            );
+
+            configurarCartao(
+                    cardEncontrados,
+                    Estado.ENCONTRADO
+            );
+
+            configurarCartao(
+                    cardRecuperados,
+                    Estado.RECUPERADO
+            );
+        }
+
+        // Indicadores do histórico pessoal.
         indicadores.setVisible(pessoal);
         indicadores.setManaged(pessoal);
 
+        // Botão de recuperação.
         recuperar.setVisible(pessoal);
         recuperar.setManaged(pessoal);
 
-        editar.setVisible(pessoal);
-        editar.setManaged(pessoal);
+        // Botão de edição.
+        editar.setVisible(!admin && !encontrados);
+        editar.setManaged(editar.isVisible());
 
+        // Botão de criação.
         criar.setVisible(!encontrados);
         criar.setManaged(!encontrados);
 
-        eliminar.setVisible(admin);
-        eliminar.setManaged(admin);
-
+        // Filtros.
         for (var campo : List.of(
                 categoria,
                 subcategoria,
@@ -252,13 +272,14 @@ public class RegistosController {
 
                         abrirPendente = false;
 
-                        Platform.runLater(() -> {
+                        javafx.application.Platform.runLater(
+                                () -> {
 
-                            if (painel.getScene() != null) {
-
-                                abrir(null);
-                            }
-                        });
+                                    if (painel.getScene() != null) {
+                                        abrir(null);
+                                    }
+                                }
+                        );
                     }
                 }
         );
@@ -281,30 +302,25 @@ public class RegistosController {
             );
 
             pesquisa.setPromptText(
-
                     encontrados
-
-                    ? "Pesquisar por ID, objeto ou local"
-
-                    : "Pesquisar nos meus registos"
+                            ? "Pesquisar por ID, objeto ou local"
+                            : "Pesquisar nos meus registos"
             );
         }
 
+        // Apenas o administrador pode eliminar.
+        eliminar.setVisible(admin);
+        eliminar.setManaged(admin);
+
         tituloLista.setText(
-
                 admin
-
-                ? "Todos os registos"
-
-                : encontrados
-
-                ? "Objetos encontrados"
-
-                : "O meu histórico"
+                        ? "Todos os registos"
+                        : encontrados
+                        ? "Objetos encontrados"
+                        : "O meu histórico"
         );
 
-        // Colunas da tabela
-
+        // Configuração das colunas.
         id.setCellValueFactory(c ->
                 new ReadOnlyObjectWrapper<>(
                         c.getValue().id()
@@ -347,16 +363,13 @@ public class RegistosController {
                 super.updateItem(dia, vazio);
 
                 setText(
-
                         vazio || dia == null
-
-                        ? null
-
-                        : dia.format(
-                                DateTimeFormatter.ofPattern(
-                                        "dd/MM/yyyy"
+                                ? null
+                                : dia.format(
+                                        DateTimeFormatter.ofPattern(
+                                                "dd/MM/yyyy"
+                                        )
                                 )
-                        )
                 );
             }
         });
@@ -364,9 +377,8 @@ public class RegistosController {
         SortedList<RegistoDTO> ordenados =
                 new SortedList<>(visiveis);
 
-        ordenados.comparatorProperty().bind(
-                tabela.comparatorProperty()
-        );
+        ordenados.comparatorProperty()
+                .bind(tabela.comparatorProperty());
 
         tabela.setItems(ordenados);
 
@@ -377,18 +389,29 @@ public class RegistosController {
         var selecao = tabela.getSelectionModel()
                 .selectedItemProperty();
 
-        // Apenas registos perdidos podem ser recuperados
-
+        // Ativação do botão de recuperação.
         recuperar.disableProperty().bind(
 
                 Bindings.createBooleanBinding(
 
-                        () -> !pessoal
+                        () -> !podeRecuperar(selecao.get()),
 
-                        || selecao.get() == null
+                        selecao
+                )
+        );
 
-                        || selecao.get().estado()
-                                != Estado.PERDIDO,
+        // Texto dinâmico do botão.
+        recuperar.textProperty().bind(
+
+                Bindings.createStringBinding(
+
+                        () -> selecao.get() != null
+                                && selecao.get().estado()
+                                == Estado.ENCONTRADO
+
+                                ? "Marcar como devolvido"
+
+                                : "Marcar como recuperado",
 
                         selecao
                 )
@@ -407,7 +430,6 @@ public class RegistosController {
             if (r == null) {
 
                 detalhe.setText("");
-
                 return;
             }
 
@@ -418,29 +440,22 @@ public class RegistosController {
 
             String info = encontrados
 
-                    ? Stream.of(
+                    ? java.util.stream.Stream.of(
 
-                            nome(
-                                    categoria,
-                                    r.categoriaId()
-                            ),
+                            nome(categoria, r.categoriaId()),
 
-                            nome(
-                                    subcategoria,
-                                    r.subcategoriaId()
-                            ),
+                            nome(subcategoria, r.subcategoriaId()),
 
                             r.marcaId() == null
-
                                     ? "Sem marca"
-
-                                    : nome(
-                                            marca,
-                                            r.marcaId()
-                                    )
+                                    : nome(marca, r.marcaId())
                     )
+
                     .filter(t -> !t.isBlank())
-                    .collect(Collectors.joining(" · "))
+
+                    .collect(
+                            java.util.stream.Collectors.joining(" · ")
+                    )
 
                     : Objects.toString(
                             r.descricao(),
@@ -452,17 +467,14 @@ public class RegistosController {
                     hora
 
                     + (hora.isEmpty() || info.isEmpty()
-
-                            ? ""
-
-                            : "   •   ")
+                    ? ""
+                    : "   •   ")
 
                     + info
             );
         });
 
-        // Filtro dos estados
-
+        // Estados disponíveis.
         filtro.getItems().setAll(
                 "Todos os estados",
                 "PERDIDO",
@@ -488,7 +500,6 @@ public class RegistosController {
             if (!aAtualizar) {
 
                 atualizarSubcategorias();
-
                 filtrar();
             }
         });
@@ -507,7 +518,65 @@ public class RegistosController {
     }
 
     /**
-     * Configura as etiquetas dos três estados.
+     * Configura os cartões estatísticos para permitir
+     * a filtragem através do rato ou teclado.
+     */
+    private void configurarCartao(
+            HBox cartao,
+            Estado estado) {
+
+        Runnable aplicar = () -> {
+
+            // O cartão Total limpa todos os filtros.
+            if (estado == null) {
+
+                pesquisa.clear();
+
+                categoria.getSelectionModel()
+                        .selectFirst();
+
+                subcategoria.getSelectionModel()
+                        .selectFirst();
+
+                marca.getSelectionModel()
+                        .selectFirst();
+
+                filtro.getSelectionModel()
+                        .selectFirst();
+
+            } else {
+
+                // Os restantes cartões aplicam o estado.
+                filtro.setValue(estado.name());
+            }
+        };
+
+        cartao.setFocusTraversable(true);
+
+        // Clique do rato.
+        cartao.setOnMouseClicked(e -> {
+
+            if (e.getButton() == MouseButton.PRIMARY) {
+
+                aplicar.run();
+            }
+        });
+
+        // Acesso através do teclado.
+        cartao.setOnKeyPressed(e -> {
+
+            if (e.getCode() == KeyCode.ENTER
+                    || e.getCode() == KeyCode.SPACE) {
+
+                aplicar.run();
+
+                e.consume();
+            }
+        });
+    }
+
+    /**
+     * Configura a apresentação visual dos estados.
      */
     private void configurarEstados() {
 
@@ -530,7 +599,6 @@ public class RegistosController {
                         if (vazio || valor == null) {
 
                             setGraphic(null);
-
                             return;
                         }
 
@@ -550,11 +618,8 @@ public class RegistosController {
                         );
 
                         etiqueta.getStyleClass().setAll(
-
                                 "label",
-
                                 "etiqueta",
-
                                 valor.toLowerCase(Locale.ROOT)
                         );
 
@@ -565,7 +630,7 @@ public class RegistosController {
     }
 
     /**
-     * Carrega os registos e os filtros.
+     * US02 - Carrega os registos disponíveis para a conta.
      */
     @FXML
     private void recarregar() {
@@ -579,9 +644,7 @@ public class RegistosController {
                 () -> {
 
                     var lista = encontrados
-
                             ? service.encontrados()
-
                             : service.listarRegistos();
 
                     if (admin) {
@@ -608,8 +671,7 @@ public class RegistosController {
 
                         aAtualizar = true;
 
-                        subcategorias =
-                                dados.subcategorias();
+                        subcategorias = dados.subcategorias();
 
                         opcoes(
                                 categoria,
@@ -636,8 +698,7 @@ public class RegistosController {
 
                                 Comparator.comparing(
                                         RegistoDTO::data
-                                )
-                                .reversed()
+                                ).reversed()
 
                                 .thenComparing(
                                         RegistoDTO::hora,
@@ -659,7 +720,7 @@ public class RegistosController {
     }
 
     /**
-     * Preenche as opções de cada filtro.
+     * Preenche as opções dos filtros.
      */
     private void opcoes(
             ComboBox<OpcaoRegisto> campo,
@@ -685,40 +746,48 @@ public class RegistosController {
 
                 campo.getItems()
                         .stream()
+
                         .filter(o -> o.id() == anterior)
+
                         .findFirst()
-                        .orElse(
-                                campo.getItems().getFirst()
-                        )
+
+                        .orElse(campo.getItems().getFirst())
         );
     }
 
+    /**
+     * Obtém o nome de uma opção.
+     */
     private String nome(
             ComboBox<OpcaoRegisto> campo,
             Long id) {
 
         return campo.getItems()
                 .stream()
-                .filter(o ->
-                        Objects.equals(o.id(), id)
-                )
+
+                .filter(o -> Objects.equals(o.id(), id))
+
                 .map(OpcaoRegisto::nome)
+
                 .findFirst()
+
                 .orElse("");
     }
 
+    /**
+     * Obtém a opção selecionada.
+     */
     private long escolha(
             ComboBox<OpcaoRegisto> campo) {
 
         return campo.getValue() == null
-
                 ? 0
-
                 : campo.getValue().id();
     }
 
     /**
-     * Atualiza as subcategorias disponíveis.
+     * Atualiza as subcategorias conforme
+     * a categoria selecionada.
      */
     private void atualizarSubcategorias() {
 
@@ -737,17 +806,18 @@ public class RegistosController {
                                 || s.categoriaId() == cat
                         )
 
-                        .map(s ->
-                                new OpcaoRegisto(
-                                        s.id(),
-                                        s.nome()
-                                )
-                        )
+                        .map(s -> new OpcaoRegisto(
+                                s.id(),
+                                s.nome()
+                        ))
 
                         .toList()
         );
     }
 
+    /**
+     * Verifica se o registo corresponde ao filtro.
+     */
     private boolean corresponde(
             long escolhido,
             Long id) {
@@ -756,13 +826,13 @@ public class RegistosController {
 
                 || (escolhido == -1
 
-                        ? id == null
+                ? id == null
 
-                        : Objects.equals(escolhido, id));
+                : Objects.equals(escolhido, id));
     }
 
     /**
-     * Remove acentos da pesquisa.
+     * Remove acentos e converte o texto para minúsculas.
      */
     private String normalizar(String texto) {
 
@@ -770,24 +840,25 @@ public class RegistosController {
                 texto,
                 Normalizer.Form.NFD
         )
+
         .replaceAll("\\p{M}+", "")
+
         .toLowerCase(Locale.ROOT);
     }
 
     /**
-     * Aplica os filtros e atualiza os indicadores.
+     * Aplica os filtros e atualiza os quatro indicadores.
      */
     @FXML
     private void filtrar() {
 
-        if (aAtualizar) {
-
-            return;
-        }
-
         String termo = normalizar(
                 pesquisa.getText().strip()
         );
+
+        if (aAtualizar) {
+            return;
+        }
 
         long cat = escolha(categoria);
 
@@ -804,43 +875,42 @@ public class RegistosController {
                 && corresponde(mar, r.marcaId())
 
                 && (!encontrados
-                        || r.estado() == Estado.ENCONTRADO)
+                || r.estado() == Estado.ENCONTRADO)
 
                 && (filtro.getSelectionModel()
                         .getSelectedIndex() <= 0
 
-                        || r.estado().name()
-                                .equals(filtro.getValue()))
+                || r.estado().name()
+                        .equals(filtro.getValue()))
 
                 && (termo.equals(r.id().toString())
 
-                        || normalizar(
+                || normalizar(
 
-                                r.titulo() + " "
+                        r.titulo() + " "
 
-                                + Objects.toString(
-                                        r.descricao(),
-                                        ""
-                                )
+                        + Objects.toString(
+                                r.descricao(),
+                                ""
+                        ) + " "
 
-                                + " "
+                        + Objects.toString(
+                                r.local(),
+                                ""
+                        )
 
-                                + Objects.toString(
-                                        r.local(),
-                                        ""
-                                )
-
-                        ).contains(termo))
+                ).contains(termo))
         );
 
-        // Indicadores do histórico pessoal
-
+        // Estatísticas do histórico pessoal.
         if (!admin && !encontrados) {
 
+            // Total de registos.
             numTotal.setText(
                     Integer.toString(todos.size())
             );
 
+            // Objetos perdidos.
             numPerdidos.setText(
 
                     Long.toString(
@@ -856,6 +926,23 @@ public class RegistosController {
                     )
             );
 
+            // Objetos encontrados.
+            numEncontrados.setText(
+
+                    Long.toString(
+
+                            todos.stream()
+
+                                    .filter(r ->
+                                            r.estado()
+                                            == Estado.ENCONTRADO
+                                    )
+
+                                    .count()
+                    )
+            );
+
+            // Objetos recuperados ou devolvidos.
             numRecuperados.setText(
 
                     Long.toString(
@@ -878,7 +965,21 @@ public class RegistosController {
     }
 
     /**
-     * Marca o objeto selecionado como recuperado.
+     * Verifica se o utilizador pode recuperar
+     * ou confirmar a devolução do objeto.
+     */
+    private boolean podeRecuperar(RegistoDTO item) {
+
+        return !admin
+                && !encontrados
+                && item != null
+
+                && (item.estado() == Estado.PERDIDO
+                || item.estado() == Estado.ENCONTRADO);
+    }
+
+    /**
+     * Confirma a recuperação ou devolução do objeto.
      */
     @FXML
     private void recuperar() {
@@ -886,13 +987,12 @@ public class RegistosController {
         var item = tabela.getSelectionModel()
                 .getSelectedItem();
 
-        if (admin
-                || encontrados
-                || item == null
-                || item.estado() != Estado.PERDIDO) {
-
+        if (!podeRecuperar(item)) {
             return;
         }
+
+        boolean devolucao =
+                item.estado() == Estado.ENCONTRADO;
 
         var confirmar = new ButtonType(
                 "Confirmar",
@@ -920,12 +1020,26 @@ public class RegistosController {
                 painel.getScene().getWindow()
         );
 
-        dialogo.setTitle("Confirmar recuperação");
+        dialogo.setTitle(
+
+                devolucao
+
+                        ? "Confirmar devolução"
+
+                        : "Confirmar recuperação"
+        );
 
         dialogo.setHeaderText(
-                "Já recuperaste o objeto «"
-                + item.titulo()
-                + "»?"
+
+                devolucao
+
+                        ? "Já entregaste o objeto «"
+                        + item.titulo()
+                        + "» ao proprietário?"
+
+                        : "Já recuperaste o objeto «"
+                        + item.titulo()
+                        + "»?"
         );
 
         if (dialogo.showAndWait()
@@ -949,7 +1063,6 @@ public class RegistosController {
                     if (posicao < 0) {
 
                         recarregar();
-
                         return;
                     }
 
@@ -958,6 +1071,7 @@ public class RegistosController {
 
                     todos.set(posicao, atualizado);
 
+                    // Atualiza automaticamente os indicadores.
                     filtrar();
 
                     if (visiveis.contains(atualizado)) {
@@ -968,31 +1082,32 @@ public class RegistosController {
 
                     aviso.setText(
 
-                            "Registo #"
+                            devolucao
 
-                            + atualizado.id()
+                                    ? "Devolução confirmada. "
+                                    + "O registo passou a Recuperado."
 
-                            + " marcado como recuperado."
+                                    : "Registo #"
+                                    + atualizado.id()
+                                    + " marcado como recuperado."
                     );
                 }
         );
     }
 
     /**
-     * Abre a janela de novo registo.
+     * US01 e US05 - Abre o formulário de criação.
      */
     @FXML
     void novo() {
 
         if (encontrados) {
-
             return;
         }
 
         if (painel.isDisabled()) {
 
             abrirPendente = true;
-
             return;
         }
 
@@ -1000,19 +1115,17 @@ public class RegistosController {
     }
 
     /**
-     * Edita o registo selecionado.
+     * Abre o formulário de edição.
      */
     @FXML
     private void editar() {
 
         if (admin || encontrados) {
-
             return;
         }
 
-        RegistoDTO registo =
-                tabela.getSelectionModel()
-                        .getSelectedItem();
+        RegistoDTO registo = tabela.getSelectionModel()
+                .getSelectedItem();
 
         if (registo != null) {
 
@@ -1022,9 +1135,7 @@ public class RegistosController {
 
                     aviso,
 
-                    () -> service.obterRegisto(
-                            registo.id()
-                    ),
+                    () -> service.obterRegisto(registo.id()),
 
                     this::abrir
             );
@@ -1032,7 +1143,7 @@ public class RegistosController {
     }
 
     /**
-     * Abre o formulário.
+     * Abre a janela de criação ou edição.
      */
     private void abrir(RegistoDTO original) {
 
@@ -1059,9 +1170,9 @@ public class RegistosController {
 
                     original == null
 
-                    ? "Novo registo"
+                            ? "Novo registo"
 
-                    : "Editar registo #" + original.id()
+                            : "Editar registo #" + original.id()
             );
 
             janela.setScene(
@@ -1109,11 +1220,8 @@ public class RegistosController {
                         tabela.scrollTo(guardado);
 
                         aviso.setText(
-
                                 "Registo #"
-
                                 + guardado.id()
-
                                 + " guardado."
                         );
 
@@ -1133,17 +1241,15 @@ public class RegistosController {
     }
 
     /**
-     * Elimina um registo.
+     * Elimina um registo após confirmação do administrador.
      */
     @FXML
     private void eliminar() {
 
-        RegistoDTO item =
-                tabela.getSelectionModel()
-                        .getSelectedItem();
+        RegistoDTO item = tabela.getSelectionModel()
+                .getSelectedItem();
 
         if (item == null) {
-
             return;
         }
 
@@ -1163,8 +1269,7 @@ public class RegistosController {
         );
 
         if (dialogo.showAndWait()
-                .orElse(ButtonType.CANCEL)
-                == ButtonType.OK) {
+                .orElse(ButtonType.CANCEL) == ButtonType.OK) {
 
             Pedido.executar(
 
