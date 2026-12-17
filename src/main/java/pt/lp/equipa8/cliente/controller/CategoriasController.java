@@ -1,5 +1,6 @@
 package pt.lp.equipa8.cliente.controller;
 
+import java.io.IOException;
 import java.util.List;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -8,6 +9,8 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -15,8 +18,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import pt.lp.equipa8.cliente.dto.CategoriaDTO;
 import pt.lp.equipa8.cliente.dto.RegistoDTO;
 import pt.lp.equipa8.cliente.service.ApiService;
@@ -90,38 +94,37 @@ public class CategoriasController {
      * Cria uma nova categoria
      */
     @FXML private void nova() {
-    	
-        pedirNome("Nova categoria", "Nome da categoria", null).ifPresent(texto ->
-                Pedido.executar(painel, aviso,
-                        () -> api.post("/categorias", new CategoriaDTO(null, texto), CategoriaDTO.class),
-                        criada -> { aviso.setText("Categoria criada."); recarregar(); }));
+	    abrirFormulario(null);
     }
 
     /**
      * Editar uma categoria existente
      */
     @FXML private void editar() {
-    	
         CategoriaDTO atual = tabela.getSelectionModel().getSelectedItem();
-        
-        if (atual == null) return;
-        
-        pedirNome("Editar categoria", "Novo nome", atual.nome()).ifPresent(texto ->
-                Pedido.executar(painel, aviso,
-                        () -> api.put("/categorias/" + atual.id(),
-                                new CategoriaDTO(atual.id(), texto), CategoriaDTO.class),
-                        alterada -> { aviso.setText("Categoria alterada."); recarregar(); }));
+        if (atual != null) abrirFormulario(atual);
     }
 
     /**
      * Elimina uma categoria
      */
     @FXML private void eliminar() {
-    	
         CategoriaDTO atual = tabela.getSelectionModel().getSelectedItem();
-        
-        if (atual == null || !confirmar("Eliminar categoria", "Queres eliminar a categoria " + atual.nome() + "?")) return;
-        
+        if (atual == null) return;
+
+        long quantidade = todosRegistos.stream()
+                .filter(r -> atual.id().equals(r.categoriaId()))
+                .count();
+
+        if (quantidade > 0) {
+            detalhe.setText("");
+            aviso.setText("Não é possível eliminar " + atual.nome() + ": está associada a "
+                    + quantidade + (quantidade == 1 ? " registo." : " registos."));
+            return;
+        }
+
+        if (!confirmar("Eliminar categoria", "Queres eliminar a categoria " + atual.nome() + "?")) return;
+
         Pedido.executar(painel, aviso, () -> { api.delete("/categorias/" + atual.id()); return true; },
                 resultado -> { aviso.setText("Categoria eliminada."); recarregar(); });
     }
@@ -152,18 +155,30 @@ public class CategoriasController {
     }
 
     /**
-     * Cria uma janela para pedir o nome da categoria
-     * @param titulo
-     * @param cabecalho
-     * @param inicial
-     * @return
+     * Abre a janela personalizada para criar ou editar uma categoria.
+     * @param original categoria selecionada; null quando é uma nova categoria
      */
-    private java.util.Optional<String> pedirNome(String titulo, String cabecalho, String inicial) {
-    	
-        TextInputDialog dialog = new TextInputDialog(inicial == null ? "" : inicial);
-        dialog.setTitle(titulo); dialog.setHeaderText(cabecalho); dialog.setContentText("Nome:");
-        
-        return dialog.showAndWait().map(String::strip).filter(s -> !s.isBlank());
+    private void abrirFormulario(CategoriaDTO original) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/formularioCategoria.fxml"));
+            Stage janela = new Stage();
+            janela.initOwner(painel.getScene().getWindow());
+            janela.initModality(Modality.WINDOW_MODAL);
+            janela.setTitle(original == null
+                    ? "Nova categoria"
+                    : "Editar categoria #" + original.id());
+            janela.setScene(new Scene(loader.load()));
+
+            FormularioCategoriaController form = loader.getController();
+            form.preparar(janela, original, todas, guardada -> {
+                janela.close();
+                recarregar();
+            });
+            janela.show();
+        } catch (IOException e) {
+            aviso.setText("Falha ao abrir o formulário. " + e.getMessage());
+        }
     }
 
     /**
