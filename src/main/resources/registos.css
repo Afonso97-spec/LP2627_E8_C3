@@ -1,4 +1,3 @@
-
 /* ==========================================
    ESTILO GERAL DA INTERFACE
    ========================================== */
@@ -157,7 +156,7 @@
 }
 
 
-/* Botão Novo Registo e Guardar */
+/* Botões principais */
 
 .registos .button.principal {
 
@@ -347,7 +346,7 @@
 }
 
 
-/* Estado Encontrado - Verde */
+/* Estado Encontrado - Verde-água */
 
 .registos .table-cell .encontrado {
 
@@ -356,33 +355,174 @@
 
 }
 
-/* Resumo do histórico pessoal */
+
+/* Estado Recuperado - Verde */
+
+.registos .table-cell .recuperado {
+
+    -fx-background-color: #dcf6e2;
+    -fx-text-fill: #126337;
+
+}
+
+
+/* ==========================================
+   ESTATÍSTICAS DO HISTÓRICO PESSOAL
+   ========================================== */
+
+
+/* Estrutura dos cartões */
+
 .registos .indicador {
+
     -fx-background-color: white;
     -fx-background-radius: 12;
     -fx-border-color: #dce5ed;
     -fx-border-radius: 12;
     -fx-padding: 12 16;
+    -fx-cursor: hand;
+
 }
-.registos .nomeResumo { -fx-text-fill: #526780; -fx-font-size: 13px; }
-.registos .valorResumo { -fx-font-size: 23px; -fx-font-weight: bold; }
-.registos .iconeResumo { -fx-background-radius: 19; -fx-background-color: #e8eff6; }
+
+
+/* Nome de cada indicador */
+
+.registos .nomeResumo {
+
+    -fx-text-fill: #526780;
+    -fx-font-size: 13px;
+
+}
+
+
+/* Número de cada indicador */
+
+.registos .valorResumo {
+
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+
+}
+
+
+/* Fundo circular dos ícones */
+
+.registos .iconeResumo {
+
+    -fx-background-radius: 19;
+    -fx-background-color: #e8eff6;
+
+}
+
+
+/* Estilo geral dos ícones */
+
 .registos .iconeResumo SVGPath {
+
     -fx-fill: transparent;
     -fx-stroke: #244b6b;
     -fx-stroke-width: 1.8;
     -fx-stroke-line-cap: round;
     -fx-stroke-line-join: round;
-}
-.registos .cardPerdidos .iconeResumo { -fx-background-color: #fff1d9; }
-.registos .cardPerdidos SVGPath { -fx-stroke: #af5706; }
-.registos .cardPerdidos .valorResumo { -fx-text-fill: #99500b; }
-.registos .cardRecuperados .iconeResumo { -fx-background-color: #def6e6; }
-.registos .cardRecuperados SVGPath { -fx-stroke: #167846; }
-.registos .cardRecuperados .valorResumo { -fx-text-fill: #167846; }
-.registos .table-cell .recuperado {
-    -fx-background-color: #dcf6e2;
-    -fx-text-fill: #126337;
+
 }
 
 
+/* ==========================================
+   CARTÃO DE OBJETOS PERDIDOS
+   ========================================== */
+
+.registos .cardPerdidos .iconeResumo {
+
+    -fx-background-color: #fff1d9;
+
+}
+
+.registos .cardPerdidos SVGPath {
+
+    -fx-stroke: #af5706;
+
+}
+
+.registos .cardPerdidos .valorResumo {
+
+    -fx-text-fill: #99500b;
+
+}
+
+
+/* ==========================================
+   CARTÃO DE OBJETOS ENCONTRADOS
+   ========================================== */
+
+.registos .cardEncontrados .iconeResumo {
+
+    -fx-background-color: #e0efff;
+
+}
+
+.registos .cardEncontrados SVGPath {
+
+    -fx-stroke: #2265ac;
+
+}
+
+.registos .cardEncontrados .valorResumo {
+
+    -fx-text-fill: #2265ac;
+
+}
+
+
+/* ==========================================
+   CARTÃO DE OBJETOS RECUPERADOS
+   ========================================== */
+
+.registos .cardRecuperados .iconeResumo {
+
+    -fx-background-color: #def6e6;
+
+}
+
+.registos .cardRecuperados SVGPath {
+
+    -fx-stroke: #167846;
+
+}
+
+.registos .cardRecuperados .valorResumo {
+
+    -fx-text-fill: #167846;
+
+}
+
+
+/* ==========================================
+   EFEITOS DOS CARTÕES CLICÁVEIS
+   ========================================== */
+
+.registos .indicador:hover,
+.registos .indicador:focused {
+
+    -fx-border-color: #08766b;
+    -fx-background-color: #f2fbf9;
+
+}
+
+
+/* ==========================================
+   ADAPTAÇÃO A JANELAS MAIS PEQUENAS
+   ========================================== */
+
+.registos .compacto .indicador {
+
+    -fx-padding: 12 5;
+    -fx-spacing: 5;
+
+}
+
+.registos .compacto .nomeResumo {
+
+    -fx-font-size: 12px;
+
+}
